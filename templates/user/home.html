@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hostelo Hub - Find Your Perfect Hostel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="container navbar-content">
+            <div class="logo" onclick="window.location.href='/'">
+                <div class="logo-icon">
+                    <i class="fas fa-building"></i>
+                </div>
+                <span><span class="blue">Hostelo</span><span class="orange">Hub</span><sup>™</sup></span>
+            </div>
+            
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="nav-links" id="navLinks">
+                <a href="#localities">Localities</a>
+                <a href="#featured">Featured Hostels</a>
+                <a href="#features">Features</a>
+                <a href="/about">About</a>
+                <a href="#contact">Contact</a>
+                <button class="cta-btn" onclick="window.location.href='/login'">Login/Signup</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="container hero-content">
+            <div class="hero-left">
+                <div class="live-badge">
+                    <span class="pulse-dot"></span>
+                    <span>LIVE NOW - START BOOKING!</span>
+                </div>
+                <h1 class="hero-title">
+                    Find Your Perfect <span class="orange">Hostel</span><br/>
+                    Near Your <span class="highlight">Coaching</span> or <span class="highlight">College</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Browse verified hostels across <strong id="localitiesCount">200+</strong> localities in 4 major student cities. 
+                    Book instantly with secure payments and get 24/7 support.
+                </p>
+                <div class="hero-search">
+                    <div class="search-box">
+                        <i class="fas fa-map-pin" style="color: #F7931E;"></i>
+                        <input type="text" placeholder="Enter your locality or coaching name..." id="searchInput">
+                        <button class="search-btn" id="searchBtn">
+                            <i class="fas fa-search"></i>
+                            Search Hostels
+                        </button>
+                    </div>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <div class="stat-number" id="statCities">4</div>
+                        <div class="stat-label">Major Cities</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number" id="statLocalities">25+</div>
+                        <div class="stat-label">Localities</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number" id="statHostels">100+</div>
+                        <div class="stat-label">Verified Hostels</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number" id="statUsers">500+</div>
+                        <div class="stat-label">Happy Students</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-right">
+                <div class="hero-illustration">
+                    <img id="imageSlider" src="" alt="Hostel Illustration">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Indicators -->
+    <section class="trust-section">
+        <div class="container">
+            <div class="trust-grid">
+                <div class="trust-item">
+                    <i class="fas fa-check-circle" style="color: #4CAF50; font-size: 32px;"></i>
+                    <div>
+                        <div class="trust-number">100% Verified</div>
+                        <div class="trust-label">All Hostels Verified</div>
+                    </div>
+                </div>
+                <div class="trust-item">
+                    <i class="fas fa-shield-alt" style="color: #2E5C8A; font-size: 32px;"></i>
+                    <div>
+                        <div class="trust-number">Secure Booking</div>
+                        <div class="trust-label">Safe Payment Gateway</div>
+                    </div>
+                </div>
+                <div class="trust-item">
+                    <i class="fas fa-star" style="color: #F7931E; font-size: 32px;"></i>
+                    <div>
+                        <div class="trust-number" id="ratingValue">4.5/5</div>
+                        <div class="trust-label">Student Reviews</div>
+                    </div>
+                </div>
+                <div class="trust-item">
+                    <i class="fas fa-chart-line" style="color: #4CAF50; font-size: 32px;"></i>
+                    <div>
+                        <div class="trust-number">Live Availability</div>
+                        <div class="trust-label">Real-time Updates</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Hostels Section -->
+    <section id="featured" class="featured-hostels-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-star"></i>
+                    Featured Hostels
+                </h2>
+                <p class="section-subtitle">
+                    Highly-rated hostels trusted by thousands of students
+                </p>
+            </div>
+            <div class="featured-hostels-grid" id="featuredHostelsGrid"></div>
+        </div>
+    </section>
+
+    <!-- Localities Section -->
+    <section id="localities" class="localities-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-building"></i>
+                    Explore <span id="localitiesTitle">25+</span> Prime Localities
+                </h2>
+                <p class="section-subtitle">
+                    We cover the most popular student areas near top coaching institutes and colleges
+                </p>
+            </div>
+
+            <div class="city-filter" id="cityFilter"></div>
+
+            <div class="localities-grid" id="localitiesGrid"></div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <h2 class="section-title">Why Book with Hostelo Hub?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <i class="fas fa-map-pin" style="color: #2E5C8A;"></i>
+                    <h3>Locality-Based Search</h3>
+                    <p>Find hostels in your exact locality near your coaching or college. No more long commutes!</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-check-circle" style="color: #F7931E;"></i>
+                    <h3>Instant Booking</h3>
+                    <p>Book your hostel in minutes with our simple process. Pay securely and get instant confirmation.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-shield-alt" style="color: #2E5C8A;"></i>
+                    <h3>Verified & Safe</h3>
+                    <p>Every hostel is personally verified by our team. Your safety is our priority.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-clock" style="color: #F7931E;"></i>
+                    <h3>24/7 Support</h3>
+                    <p>Our support team is always available to help you with queries, bookings, or any issues.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-users" style="color: #2E5C8A;"></i>
+                    <h3>Student Community</h3>
+                    <p>Join thousands of students who found their perfect hostel through Hostelo Hub.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-star" style="color: #F7931E;"></i>
+                    <h3>Genuine Reviews</h3>
+                    <p>Read honest reviews from real students. Make informed decisions with transparent ratings.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-it-works">
+        <div class="container">
+            <h2 class="section-title">Book Your Hostel in 3 Simple Steps</h2>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <div class="step-icon">🔍</div>
+                    <h3>Search Your Locality</h3>
+                    <p>Enter your coaching or college name, or browse by locality to find nearby hostels</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <div class="step-icon">✅</div>
+                    <h3>Compare & Choose</h3>
+                    <p>View detailed information, photos, facilities, and reviews to pick the best hostel</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <div class="step-icon">🎉</div>
+                    <h3>Book & Move In</h3>
+                    <p>Complete booking with secure payment and get ready to move into your new hostel</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="stats-grid-large">
+                <div class="stat-card">
+                    <div class="stat-icon">🏙️</div>
+                    <div class="stat-big-number" id="statsCities">4</div>
+                    <div class="stat-big-label">Major Cities</div>
+                </div>
+                <div class="stat-card highlighted">
+                    <div class="stat-icon">📍</div>
+                    <div class="stat-big-number" id="statsLocalities">25+</div>
+                    <div class="stat-big-label">Prime Localities</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏠</div>
+                    <div class="stat-big-number" id="statsHostelCount">100+</div>
+                    <div class="stat-big-label">Verified Hostels</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👨‍🎓</div>
+                    <div class="stat-big-number" id="statsStudents">500+</div>
+                    <div class="stat-big-label">Happy Students</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section id="contact" class="cta-section">
+        <div class="container">
+            <h2>Ready to Find Your Perfect Hostel?</h2>
+            <p>Join thousands of students who found their ideal accommodation with us</p>
+            <div class="cta-buttons">
+                <button class="btn-large" onclick="document.getElementById('searchBtn').click()">
+                    <i class="fas fa-search"></i>
+                    Start Your Search Now
+                </button>
+                <button class="btn-outline">
+                    <i class="fas fa-phone"></i>
+                    Talk to Our Team
+                </button>
+            </div>
+            <div class="cta-features">
+                <span>✓ Instant Booking</span>
+                <span>✓ Zero Brokerage</span>
+                <span>✓ Verified Hostels</span>
+                <span>✓ 24/7 Support</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="footer-col">
+                <div class="logo">
+                    <div class="logo-icon">🏠</div>
+                    <span class="logo-text">
+                        <span class="blue">Hostelo</span><span class="orange">Hub</span><sup>™</sup>
+                    </span>
+                </div>
+                <p>India's trusted hostel discovery platform for students. Find verified hostels in 25+ localities.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <a href="#localities">Browse Localities</a>
+                <a href="#featured">Featured Hostels</a>
+                <a href="#features">Features</a>
+                <a href="/about">About Us</a>
+                <a href="#contact">Contact</a>
+            </div>
+            <div class="footer-col">
+                <h4>Popular Cities</h4>
+                <div id="popularCitiesFooter"></div>
+            </div>
+            <div class="footer-col">
+                <h4>Contact Us</h4>
+                <a href="mailto:info@hostelohub.com"><i class="fas fa-envelope"></i> info@hostelohub.com</a>
+                <a href="tel:+911234567890"><i class="fas fa-phone"></i> +91-1234-567-890</a>
+                <div class="social-links">
+                    <a href="#" class="social-icon"><i class="fab fa-facebook"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 Hostelo Hub™. All rights reserved. | <a href="/privacy">Privacy Policy</a> | <a href="/terms">Terms of Service</a></p>
+        </div>
+    </footer>
+
+    <script>
+        let landingData = {};
+
+        // Menu Toggle
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.getElementById('navLinks');
+        
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('open');
+        });
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        async function slideShowImage(){
+            const response = await fetch('/api/landing');
+            const data = await response.json();
+            const images = data.data.slideshow_images;
+            console.log(images);
+            let index = 0;
+            const heroBg = document.getElementById('imageSlider');
+            heroBg.src = `${images[1]}`;
+            setInterval(() => {
+                heroBg.src = `${images[index]}`;
+                index = (index + 1) % images.length;
+            }, 5000);
+        }
+
+        // Fetch Landing Data
+        async function fetchLandingData() {
+            try {
+                const response = await fetch('/api/landing');
+                const data = await response.json();
+                console.log('Landing Data:', data);
+                landingData = data.data;
+                
+                const stats = data.data.stats;
+                const localities = data.data.localities;
+                const featured_hostels = data.data.featured_hostels;
+
+                // Update all stats dynamically
+                document.getElementById('localitiesCount').textContent = stats.total_localities + '+';
+                document.getElementById('statLocalities').textContent = stats.total_localities + '+';
+                document.getElementById('statHostels').textContent = stats.total_hostels + '+';
+                document.getElementById('statUsers').textContent = stats.active_students + '+';
+                document.getElementById('statCities').textContent = stats.total_cities;
+                document.getElementById('statsCities').textContent = stats.total_cities;
+                document.getElementById('statsLocalities').textContent = stats.total_localities + '+';
+                document.getElementById('statsHostelCount').textContent = stats.total_hostels + '+';
+                document.getElementById('statsStudents').textContent = stats.active_students + '+';
+                document.getElementById('localitiesTitle').textContent = stats.total_localities + '+';
+                
+                // Render featured hostels
+                renderFeaturedHostels(featured_hostels);
+                
+                // Render localities
+                renderLocalities(localities);
+                
+                // Render popular cities in footer
+                renderPopularCities(localities);
+            } catch (error) {
+                console.error('Error fetching landing data:', error);
+            }
+        }
+
+        function renderFeaturedHostels(hostels) {
+            const grid = document.getElementById('featuredHostelsGrid');
+            grid.innerHTML = '';
+            
+            hostels.slice(0, 6).forEach(hostel => {
+                const card = document.createElement('div');
+                card.className = 'featured-hostel-card';
+                
+                const ratingColor = hostel.rating_avg >= 4.5 ? '#4CAF50' : hostel.rating_avg >= 4 ? '#FFA500' : '#FF6B6B';
+                const vacancyStatus = hostel.vacancy > 0 ? `Beds available` : 'No vacancy';
+                const vacancyClass = hostel.vacancy > 0 ? 'available' : 'full';
+                
+                card.innerHTML = `
+                    <div class="hostel-image-container">
+                        <img src="${hostel.photos[0]}" alt="${hostel.name}" class="hostel-image">
+                        <div class="hostel-badge ${hostel.hostel_type}">${hostel.hostel_type}</div>
+                        <div class="vacancy-badge ${vacancyClass}">${vacancyStatus}</div>
+                    </div>
+                    <div class="hostel-info">
+                        <div class="hostel-header">
+                            <h3 class="hostel-name">${hostel.name}</h3>
+                            <div class="hostel-rating">
+                                <i class="fas fa-star" style="color: ${ratingColor};"></i>
+                                <span>${hostel.rating_avg.toFixed(1)}</span>
+                                <span class="rating-count">(${hostel.rating_count})</span>
+                            </div>
+                        </div>
+                        <p class="hostel-location">
+                            <i class="fas fa-map-pin"></i> ${hostel.locality}, ${hostel.city}
+                        </p>
+                        <p class="hostel-description">${hostel.short_description}</p>
+                        <div class="hostel-details">
+                            <div class="detail-item">
+                                <span class="label">Rent:</span>
+                                <span class="value">₹${hostel.rent_amount.toLocaleString()}/month</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">Capacity:</span>
+                                <span class="value">${hostel.total_capacity} beds</span>
+                            </div>
+                        </div>
+                        <div class="hostel-actions">
+                            <button class="btn-details" onclick="viewDetails('${hostel.uuid}')">
+                                <i class="fas fa-info-circle"></i> View Details
+                            </button>
+                            <button class="btn-book" onclick="bookNow('${hostel.uuid}')">
+                                <i class="fas fa-calendar-check"></i> Book Now
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        function renderLocalities(localities) {
+            const cityFilter = document.getElementById('cityFilter');
+            const localitiesGrid = document.getElementById('localitiesGrid');
+            
+            // Create city filter buttons
+            cityFilter.innerHTML = '<button class="filter-btn active" data-city="all">All Cities</button>';
+            
+            localities.forEach(loc => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-btn';
+                btn.textContent = `${loc.city} (${loc.hostels})`;
+                btn.setAttribute('data-city', loc.city);
+                btn.addEventListener('click', () => filterByCity(loc.city, localities));
+                cityFilter.appendChild(btn);
+            });
+            
+            // Render all localities
+            renderLocalitiesGrid(localities);
+        }
+
+        function renderLocalitiesGrid(localities) {
+            const grid = document.getElementById('localitiesGrid');
+            grid.innerHTML = '';
+            
+            localities.forEach(locality => {
+                const card = document.createElement('div');
+                card.className = 'city-localities-card';
+                
+                const uniqueAreas = locality.areas.slice(0, 6);
+                
+                card.innerHTML = `
+                    <div class="city-header">
+                        <h3>${locality.city}</h3>
+                        <span class="hostel-count">${locality.hostels} Hostels</span>
+                    </div>
+                    <div class="localities-list">
+                        ${uniqueAreas.map(area => `
+                            <div class="locality-item">
+                                <i class="fas fa-map-pin"></i>
+                                <div class="area-info">
+                                    <span class="area-name">${area.name}</span>
+                                    ${area.popular_coachings && area.popular_coachings.length > 0 ? `<span class="coaching-text">near ${area.popular_coachings[0]}</span>` : ''}
+                                </div>
+                                <button class="view-btn" onclick="searchLocality('${area.name}')">View</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="explore-city-btn" onclick="searchCity('${locality.city}')">
+                        Explore All Hostels in ${locality.city}
+                    </button>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        function filterByCity(city, localities) {
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (city === 'all') {
+                renderLocalitiesGrid(localities);
+            } else {
+                const filtered = localities.filter(l => l.city === city);
+                renderLocalitiesGrid(filtered);
+            }
+        }
+
+        function renderPopularCities(localities) {
+            const footer = document.getElementById('popularCitiesFooter');
+            footer.innerHTML = '';
+            
+            localities.slice(0, 4).forEach(loc => {
+                const link = document.createElement('a');
+                link.href = '#';
+                link.textContent = loc.city;
+                link.onclick = (e) => {
+                    e.preventDefault();
+                    searchCity(loc.city);
+                };
+                footer.appendChild(link);
+            });
+        }
+
+        // Action handlers
+        function viewDetails(hostelUuid) {
+            window.location.href = `/hostel/${hostelUuid}`;
+        }
+
+        function bookNow(hostelUuid) {
+            window.location.href = `/booking/${hostelUuid}`;
+        }
+
+        function searchLocality(locality) {
+            window.location.href = `/hostels?q=${encodeURIComponent(locality)}`;
+        }
+
+        function searchCity(city) {
+            window.location.href = `/hostels?city=${encodeURIComponent(city)}`;
+        }
+
+        // Search functionality
+        document.getElementById('searchBtn').addEventListener('click', () => {
+            const searchInput = document.getElementById('searchInput').value;
+            if (searchInput) {
+                window.location.href = `/hostels?q=${encodeURIComponent(searchInput)}`;
+            }
+        });
+
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('searchBtn').click();
+            }
+        });
+
+        // Load data on page load
+        window.addEventListener('DOMContentLoaded', fetchLandingData);
+        window.addEventListener('DOMContentLoaded', slideShowImage);
+    </script>
+</body>
+</html>

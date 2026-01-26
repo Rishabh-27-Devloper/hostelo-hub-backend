@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hostel Details - Hostelo Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #F8F9FA;
+            color: #333;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 22px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .logo .blue { color: #2E5C8A; }
+        .logo .orange { color: #F7931E; }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #5F6368;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .icon-btn:hover {
+            background: #F8F9FA;
+            color: #F7931E;
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Container */
+        .detail-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            color: #5F6368;
+        }
+
+        .breadcrumb a {
+            color: #5F6368;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .breadcrumb a:hover {
+            color: #F7931E;
+        }
+
+        .breadcrumb i {
+            font-size: 12px;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+        }
+
+        /* Left Side - Hostel Details */
+        .hostel-content {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* Image Gallery */
+        .image-gallery {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        .main-image-wrapper {
+            position: relative;
+            height: 500px;
+            background: #000;
+        }
+
+        .main-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+        }
+
+        .image-nav button {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .image-nav button:hover {
+            background: white;
+            transform: scale(1.1);
+        }
+
+        .image-badges {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .badge {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .badge-featured {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #000;
+        }
+
+        .badge-verified {
+            background: rgba(76, 175, 80, 0.95);
+            color: white;
+        }
+
+        .thumbnails {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            padding: 15px;
+        }
+
+        .thumbnail {
+            height: 100px;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .thumbnail:hover,
+        .thumbnail.active {
+            border-color: #F7931E;
+        }
+
+        .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Hostel Header */
+        .hostel-header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        .hostel-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .hostel-title h1 {
+            font-size: 32px;
+            color: #202124;
+            margin-bottom: 10px;
+        }
+
+        .hostel-location {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #5F6368;
+            font-size: 16px;
+        }
+
+        .hostel-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-icon-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid #E8EAED;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 20px;
+            color: #5F6368;
+        }
+
+        .action-icon-btn:hover {
+            border-color: #F7931E;
+            color: #F7931E;
+            transform: scale(1.05);
+        }
+
+        .action-icon-btn.active {
+            background: #FFF5EB;
+            border-color: #F7931E;
+            color: #F7931E;
+        }
+
+        .hostel-meta {
+            display: flex;
+            gap: 30px;
+            padding: 20px 0;
+            border-top: 1px solid #E8EAED;
+            border-bottom: 1px solid #E8EAED;
+            margin: 20px 0;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .meta-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .meta-icon.rating {
+            background: #FFF5EB;
+            color: #F7931E;
+        }
+
+        .meta-icon.type {
+            background: #E3F2FD;
+            color: #2E5C8A;
+        }
+
+        .meta-icon.capacity {
+            background: #E8F5E9;
+            color: #4CAF50;
+        }
+
+        .meta-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .meta-label {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .meta-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #202124;
+        }
+
+        .star-rating {
+            display: flex;
+            gap: 3px;
+        }
+
+        .star-rating i {
+            color: #F7931E;
+            font-size: 14px;
+        }
+
+        /* Sections */
+        .section-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        .section-title {
+            font-size: 22px;
+            color: #202124;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: #F7931E;
+        }
+
+        /* Description */
+        .description-text {
+            font-size: 15px;
+            line-height: 1.8;
+            color: #5F6368;
+        }
+
+        /* Facilities */
+        .facilities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .facility-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            border: 2px solid #F0F0F0;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .facility-item:hover {
+            border-color: #F7931E;
+            background: #FFF5EB;
+        }
+
+        .facility-icon {
+            width: 40px;
+            height: 40px;
+            background: #F7931E;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: white;
+        }
+
+        .facility-name {
+            font-weight: 600;
+            color: #202124;
+        }
+
+        /* Rules */
+        .rules-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .rule-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 15px;
+            background: #F8F9FA;
+            border-radius: 10px;
+        }
+
+        .rule-item i {
+            color: #F7931E;
+            margin-top: 3px;
+        }
+
+        .rule-text {
+            color: #5F6368;
+            font-size: 15px;
+        }
+
+        /* Map */
+        #hostelMapDetail {
+            height: 400px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        /* Reviews */
+        .reviews-summary {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #FFF5EB;
+            border-radius: 12px;
+        }
+
+        .rating-overview {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rating-number {
+            font-size: 48px;
+            font-weight: 700;
+            color: #F7931E;
+        }
+
+        .rating-stars {
+            display: flex;
+            gap: 5px;
+            margin: 10px 0;
+        }
+
+        .rating-stars i {
+            color: #F7931E;
+            font-size: 20px;
+        }
+
+        .rating-count {
+            color: #5F6368;
+            font-size: 14px;
+        }
+
+        .rating-breakdown {
+            flex: 1;
+        }
+
+        .rating-bar-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+
+        .rating-bar-label {
+            font-size: 14px;
+            color: #5F6368;
+            width: 60px;
+        }
+
+        .rating-bar {
+            flex: 1;
+            height: 8px;
+            background: #E8EAED;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .rating-bar-fill {
+            height: 100%;
+            background: #F7931E;
+            transition: width 0.3s;
+        }
+
+        .rating-bar-count {
+            font-size: 14px;
+            color: #5F6368;
+            width: 40px;
+            text-align: right;
+        }
+
+        .reviews-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .review-item {
+            padding: 20px;
+            border: 2px solid #F0F0F0;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .review-item:hover {
+            border-color: #F7931E;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .reviewer-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .reviewer-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+        }
+
+        .reviewer-name {
+            font-weight: 600;
+            color: #202124;
+        }
+
+        .review-date {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .review-rating {
+            display: flex;
+            gap: 3px;
+        }
+
+        .review-rating i {
+            color: #F7931E;
+            font-size: 14px;
+        }
+
+        .review-text {
+            color: #5F6368;
+            line-height: 1.6;
+        }
+
+        /* Right Sidebar - Booking Card */
+        .booking-sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .booking-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+            border: 2px solid #E8EAED;
+        }
+
+        .price-section {
+            margin-bottom: 25px;
+        }
+
+        .price-amount {
+            font-size: 36px;
+            font-weight: 700;
+            color: #F7931E;
+            margin-bottom: 5px;
+        }
+
+        .price-amount .currency {
+            font-size: 24px;
+        }
+
+        .price-period {
+            color: #5F6368;
+            font-size: 14px;
+        }
+
+        .price-details {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #E8EAED;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .price-row.total {
+            font-size: 18px;
+            font-weight: 700;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #E8EAED;
+        }
+
+        .availability-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: #E8F5E9;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .availability-status.low {
+            background: #FFF3E0;
+        }
+
+        .availability-status.none {
+            background: #FFEBEE;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4CAF50;
+        }
+
+        .availability-status.low .status-dot {
+            background: #FF9800;
+        }
+
+        .availability-status.none .status-dot {
+            background: #F44336;
+        }
+
+        .status-text {
+            font-weight: 600;
+            color: #4CAF50;
+        }
+
+        .availability-status.low .status-text {
+            color: #FF9800;
+        }
+
+        .availability-status.none .status-text {
+            color: #F44336;
+        }
+
+        .book-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #F7931E, #FF8C42);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .book-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(247,147,30,0.4);
+        }
+
+        .book-btn:disabled {
+            background: #CCC;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .contact-btn {
+            width: 100%;
+            padding: 14px;
+            background: white;
+            color: #F7931E;
+            border: 2px solid #F7931E;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .contact-btn:hover {
+            background: #FFF5EB;
+        }
+
+        .safety-info {
+            margin-top: 25px;
+            padding: 20px;
+            background: #F8F9FA;
+            border-radius: 12px;
+        }
+
+        .safety-title {
+            font-weight: 700;
+            color: #202124;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .safety-title i {
+            color: #4CAF50;
+        }
+
+        .safety-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .safety-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #5F6368;
+        }
+
+        .safety-item i {
+            color: #4CAF50;
+            font-size: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .booking-sidebar {
+                position: static;
+            }
+
+            .main-image-wrapper {
+                height: 400px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hostel-title h1 {
+                font-size: 24px;
+            }
+
+            .hostel-meta {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .facilities-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .reviews-summary {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .thumbnails {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* Loading Skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, #F0F0F0 25%, #E0E0E0 50%, #F0F0F0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="logo" onclick="window.location.href='/'">
+                <i class="fas fa-building"></i>
+                <span><span class="blue">Hostelo</span><span class="orange">Hub</span><sup>™</sup></span>
+            </div>
+            
+            <div class="nav-actions">
+                <button class="icon-btn" onclick="window.location.href='/wishlist'">
+                    <i class="fas fa-heart"></i>
+                </button>
+                <button class="icon-btn" onclick="window.location.href='/bookings'">
+                    <i class="fas fa-calendar-check"></i>
+                </button>
+                <div class="user-avatar" onclick="window.location.href='/profile'" id="userAvatar">U</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="detail-container">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="/">Home</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="/hostels">Browse Hostels</a>
+            <i class="fas fa-chevron-right"></i>
+            <span id="breadcrumbCity">City</span>
+            <i class="fas fa-chevron-right"></i>
+            <span id="breadcrumbHostel">Hostel Name</span>
+        </div>
+
+        <!-- Main Layout -->
+        <div class="main-layout">
+            <!-- Left Side - Hostel Details -->
+            <div class="hostel-content">
+                <!-- Image Gallery -->
+                <div class="image-gallery">
+                    <div class="main-image-wrapper">
+                        <img id="mainImage" src="" alt="Hostel" class="main-image">
+                        <div class="image-badges" id="imageBadges"></div>
+                        <div class="image-nav">
+                            <button onclick="previousImage()"><i class="fas fa-chevron-left"></i></button>
+                            <button onclick="nextImage()"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                    <div class="thumbnails" id="thumbnails"></div>
+                </div>
+
+                <!-- Hostel Header -->
+                <div class="hostel-header">
+                    <div class="hostel-title-row">
+                        <div class="hostel-title">
+                            <h1 id="hostelName">Loading...</h1>
+                            <div class="hostel-location">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span id="hostelLocation">Location</span>
+                            </div>
+                        </div>
+                        <div class="hostel-actions">
+                            <button class="action-icon-btn" id="wishlistBtn" onclick="toggleWishlist()">
+                                <i class="far fa-heart"></i>
+                            </button>
+                            <button class="action-icon-btn" onclick="shareHostel()">
+                                <i class="fas fa-share-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="hostel-meta">
+                        <div class="meta-item">
+                            <div class="meta-icon rating">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <div class="meta-info">
+                                <div class="meta-label">Rating</div>
+                                <div class="meta-value">
+                                    <span id="hostelRating">4.5</span>
+                                    <div class="star-rating" id="starRating"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="meta-item">
+                            <div class="meta-icon type">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="meta-info">
+                                <div class="meta-label">Type</div>
+                                <div class="meta-value" id="hostelType">Boys</div>
+                            </div>
+                        </div>
+
+                        <div class="meta-item">
+                            <div class="meta-icon capacity">
+                                <i class="fas fa-bed"></i>
+                            </div>
+                            <div class="meta-info">
+                                <div class="meta-label">Capacity</div>
+                                <div class="meta-value" id="hostelCapacity">50</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="section-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-align-left"></i>
+                        About This Hostel
+                    </h2>
+                    <p class="description-text" id="hostelDescription">
+                        Loading description...
+                    </p>
+                </div>
+
+                <!-- Facilities -->
+                <div class="section-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-check-circle"></i>
+                        Facilities & Amenities
+                    </h2>
+                    <div class="facilities-grid" id="facilitiesGrid">
+                        <!-- Facilities will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Rules -->
+                <div class="section-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-list-ul"></i>
+                        Hostel Rules
+                    </h2>
+                    <div class="rules-list" id="rulesList">
+                        <!-- Rules will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Map -->
+                <div class="section-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-map-marked-alt"></i>
+                        Location
+                    </h2>
+                    <div id="hostelMapDetail"></div>
+                </div>
+
+                <!-- Reviews -->
+                <div class="section-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-star"></i>
+                        Reviews & Ratings
+                    </h2>
+                    
+                    <div class="reviews-summary">
+                        <div class="rating-overview">
+                            <div class="rating-number" id="overallRating">4.5</div>
+                            <div class="rating-stars" id="overallStars"></div>
+                            <div class="rating-count" id="totalReviews">0 reviews</div>
+                        </div>
+                        
+                        <div class="rating-breakdown" id="ratingBreakdown">
+                            <!-- Rating bars will be loaded here -->
+                        </div>
+                    </div>
+
+                    <div class="reviews-list" id="reviewsList">
+                        <!-- Reviews will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar - Booking Card -->
+            <div class="booking-sidebar">
+                <div class="booking-card">
+                    <div class="price-section">
+                        <div class="price-amount">
+                            <span class="currency">₹</span><span id="hostelPrice">5,000</span>
+                        </div>
+                        <div class="price-period">per month</div>
+                    </div>
+
+                    <div class="availability-status" id="availabilityStatus">
+                        <span class="status-dot"></span>
+                        <span class="status-text" id="statusText">Available</span>
+                    </div>
+
+                    <button class="book-btn" id="bookNowBtn" onclick="bookHostel()">
+                        <i class="fas fa-calendar-check"></i> Book Now
+                    </button>
+
+                    <button class="contact-btn" onclick="contactOwner()">
+                        <i class="fas fa-phone"></i> Contact Owner
+                    </button>
+
+                    <div class="price-details">
+                        <div class="price-row">
+                            <span>Monthly Rent</span>
+                            <span id="monthlyRent">₹5,000</span>
+                        </div>
+                        <div class="price-row">
+                            <span>Security Deposit</span>
+                            <span id="securityDeposit">₹10,000</span>
+                        </div>
+                        <div class="price-row total">
+                            <span>Total (First Month)</span>
+                            <span id="totalAmount">₹15,000</span>
+                        </div>
+                    </div>
+
+                    <div class="safety-info">
+                        <div class="safety-title">
+                            <i class="fas fa-shield-alt"></i>
+                            Safe & Verified
+                        </div>
+                        <div class="safety-list">
+                            <div class="safety-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Verified by Hostelo Hub</span>
+                            </div>
+                            <div class="safety-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Secure Payment Gateway</span>
+                            </div>
+                            <div class="safety-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>24/7 Customer Support</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        let hostelData = null;
+        let currentImageIndex = 0;
+        let images = [];
+        let map = null;
+        const hostelId = window.location.pathname.split('/').pop();
+
+        // Load hostel details on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadHostelDetails();
+            checkUserSession();
+        });
+
+        async function checkUserSession() {
+            try {
+                const response = await fetch('/api/check-session');
+                const data = await response.json();
+                if (data.logged_in) {
+                    const name = data.student_name || 'User';
+                    document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+                }
+            } catch (error) {
+                console.error('Session check error:', error);
+            }
+        }
+
+        async function loadHostelDetails() {
+            try {
+                const response = await fetch(`/api/hostels/${hostelId}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    hostelData = data.hostel;
+                    images = data.photos || [];
+                    
+                    renderHostelDetails(data);
+                    initializeMap(data.location);
+                } else {
+                    alert('Hostel not found');
+                    window.location.href = '/hostels';
+                }
+            } catch (error) {
+                console.error('Error loading hostel:', error);
+                alert('Failed to load hostel details');
+            }
+        }
+
+        function renderHostelDetails(data) {
+            const hostel = data.hostel;
+            const price = Math.round(hostel.rent_amount / 100);
+            const deposit = Math.round(hostel.security_deposit / 100);
+
+            // Update page title and breadcrumb
+            document.title = `${hostel.name} - Hostelo Hub`;
+            document.getElementById('breadcrumbCity').textContent = hostel.city;
+            document.getElementById('breadcrumbHostel').textContent = hostel.name;
+
+            // Header info
+            document.getElementById('hostelName').textContent = hostel.name;
+            document.getElementById('hostelLocation').textContent = `${hostel.locality}, ${hostel.city}`;
+            document.getElementById('hostelRating').textContent = hostel.rating_avg.toFixed(1);
+            document.getElementById('hostelType').textContent = hostel.hostel_type.charAt(0).toUpperCase() + hostel.hostel_type.slice(1);
+            document.getElementById('hostelCapacity').textContent = `${hostel.total_capacity} beds`;
+
+            // Star rating
+            renderStarRating('starRating', hostel.rating_avg);
+
+            // Badges
+            const badgesHTML = [];
+            if (hostel.is_featured) {
+                badgesHTML.push('<span class="badge badge-featured"><i class="fas fa-crown"></i> Featured</span>');
+            }
+            if (hostel.is_verified) {
+                badgesHTML.push('<span class="badge badge-verified"><i class="fas fa-check-circle"></i> Verified</span>');
+            }
+            document.getElementById('imageBadges').innerHTML = badgesHTML.join('');
+
+            // Images
+            if (data.photos && data.photos.length > 0) {
+                document.getElementById('mainImage').src = data.photos[0];
+                renderThumbnails(data.photos);
+            }
+
+            // Description
+            document.getElementById('hostelDescription').textContent = hostel.description || 'No description available.';
+
+            // Facilities
+            renderFacilities(data.facilities);
+
+            // Rules
+            renderRules(data.rules);
+
+            // Pricing
+            document.getElementById('hostelPrice').textContent = price.toLocaleString();
+            document.getElementById('monthlyRent').textContent = `₹${price.toLocaleString()}`;
+            document.getElementById('securityDeposit').textContent = `₹${deposit.toLocaleString()}`;
+            document.getElementById('totalAmount').textContent = `₹${(price + deposit).toLocaleString()}`;
+
+            // Availability
+            updateAvailability(hostel.vacancy);
+
+            // Wishlist status
+            if (data.is_wishlisted) {
+                document.getElementById('wishlistBtn').classList.add('active');
+                document.querySelector('#wishlistBtn i').classList.replace('far', 'fas');
+            }
+
+            // Reviews
+            renderReviews(data.reviews);
+        }
+
+        function renderThumbnails(photos) {
+            const container = document.getElementById('thumbnails');
+            container.innerHTML = photos.map((photo, index) => `
+                <div class="thumbnail ${index === 0 ? 'active' : ''}" onclick="selectImage(${index})">
+                    <img src="${photo}" alt="Hostel Image ${index + 1}">
+                </div>
+            `).join('');
+        }
+
+        function selectImage(index) {
+            currentImageIndex = index;
+            document.getElementById('mainImage').src = images[index];
+            
+            // Update thumbnail active state
+            document.querySelectorAll('.thumbnail').forEach((thumb, i) => {
+                thumb.classList.toggle('active', i === index);
+            });
+        }
+
+        function previousImage() {
+            currentImageIndex = (currentImageIndex - 1 + images.length) % images.length;
+            selectImage(currentImageIndex);
+        }
+
+        function nextImage() {
+            currentImageIndex = (currentImageIndex + 1) % images.length;
+            selectImage(currentImageIndex);
+        }
+
+        function renderStarRating(elementId, rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 >= 0.5;
+            const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+            
+            let html = '';
+            for (let i = 0; i < fullStars; i++) html += '<i class="fas fa-star"></i>';
+            if (hasHalfStar) html += '<i class="fas fa-star-half-alt"></i>';
+            for (let i = 0; i < emptyStars; i++) html += '<i class="far fa-star"></i>';
+            
+            document.getElementById(elementId).innerHTML = html;
+        }
+
+        function renderFacilities(facilities) {
+            const container = document.getElementById('facilitiesGrid');
+            if (!facilities || facilities.length === 0) {
+                container.innerHTML = '<p style="color: #999;">No facilities information available.</p>';
+                return;
+            }
+
+            container.innerHTML = facilities.map(facility => `
+                <div class="facility-item">
+                    <div class="facility-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="facility-name">${facility.name}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderRules(rules) {
+            const container = document.getElementById('rulesList');
+            if (!rules || rules.length === 0) {
+                container.innerHTML = '<p style="color: #999;">No rules specified.</p>';
+                return;
+            }
+
+            container.innerHTML = rules.map(rule => `
+                <div class="rule-item">
+                    <i class="fas fa-info-circle"></i>
+                    <div class="rule-text">${rule}</div>
+                </div>
+            `).join('');
+        }
+
+        function updateAvailability(vacancy) {
+            const statusElement = document.getElementById('availabilityStatus');
+            const textElement = document.getElementById('statusText');
+            const bookBtn = document.getElementById('bookNowBtn');
+
+            if (vacancy === 0) {
+                statusElement.className = 'availability-status none';
+                textElement.textContent = 'No Vacancy';
+                bookBtn.disabled = true;
+                bookBtn.innerHTML = '<i class="fas fa-times"></i> Not Available';
+            } else if (vacancy <= 5) {
+                statusElement.className = 'availability-status low';
+                textElement.textContent = `Only ${vacancy} beds left!`;
+            } else {
+                statusElement.className = 'availability-status';
+                textElement.textContent = `${vacancy} beds available`;
+            }
+        }
+
+        function initializeMap(location) {
+            if (!location || !location.latitude || !location.longitude) {
+                document.getElementById('hostelMapDetail').innerHTML = '<p style="padding: 20px; text-align: center; color: #999;">Location not available</p>';
+                return;
+            }
+
+            map = L.map('hostelMapDetail').setView([location.latitude, location.longitude], 15);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            L.marker([location.latitude, location.longitude], {
+                icon: L.divIcon({
+                    className: 'custom-marker',
+                    html: '<div style="background: #F7931E; width: 40px; height: 40px; border-radius: 50%; border: 4px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;"><i class="fas fa-home" style="color: white; font-size: 18px;"></i></div>',
+                    iconSize: [40, 40],
+                    iconAnchor: [20, 40]
+                })
+            }).addTo(map).bindPopup(`<b>${hostelData.name}</b>`);
+        }
+
+        function renderReviews(reviews) {
+            if (!reviews || reviews.length === 0) {
+                document.getElementById('reviewsList').innerHTML = '<p style="color: #999; text-align: center; padding: 40px;">No reviews yet. Be the first to review!</p>';
+                return;
+            }
+
+            // Overall rating
+            const avgRating = hostelData.rating_avg;
+            document.getElementById('overallRating').textContent = avgRating.toFixed(1);
+            renderStarRating('overallStars', avgRating);
+            document.getElementById('totalReviews').textContent = `${reviews.length} reviews`;
+
+            // Rating breakdown
+            const breakdown = [5, 4, 3, 2, 1].map(star => {
+                const count = reviews.filter(r => r.rating === star).length;
+                const percentage = (count / reviews.length * 100).toFixed(0);
+                return { star, count, percentage };
+            });
+
+            document.getElementById('ratingBreakdown').innerHTML = breakdown.map(item => `
+                <div class="rating-bar-item">
+                    <div class="rating-bar-label">${item.star} <i class="fas fa-star"></i></div>
+                    <div class="rating-bar">
+                        <div class="rating-bar-fill" style="width: ${item.percentage}%"></div>
+                    </div>
+                    <div class="rating-bar-count">${item.count}</div>
+                </div>
+            `).join('');
+
+            // Reviews list
+            document.getElementById('reviewsList').innerHTML = reviews.map(review => `
+                <div class="review-item">
+                    <div class="review-header">
+                        <div class="reviewer-info">
+                            <div class="reviewer-avatar">${review.student_name.charAt(0)}</div>
+                            <div>
+                                <div class="reviewer-name">${review.student_name}</div>
+                                <div class="review-date">${formatDate(review.created_at)}</div>
+                            </div>
+                        </div>
+                        <div class="review-rating">
+                            ${Array(review.rating).fill('<i class="fas fa-star"></i>').join('')}
+                            ${Array(5 - review.rating).fill('<i class="far fa-star"></i>').join('')}
+                        </div>
+                    </div>
+                    <p class="review-text">${review.review_text || 'No comment provided.'}</p>
+                </div>
+            `).join('');
+        }
+
+        async function toggleWishlist() {
+            try {
+                const btn = document.getElementById('wishlistBtn');
+                const isActive = btn.classList.contains('active');
+                const endpoint = isActive ? '/api/wishlist/remove' : '/api/wishlist/add';
+                
+                const response = await fetch(endpoint, {
+                    method: isActive ? 'DELETE' : 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ hostel_id: parseInt(hostelId) })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    btn.classList.toggle('active');
+                    const icon = btn.querySelector('i');
+                    icon.classList.toggle('far');
+                    icon.classList.toggle('fas');
+                    alert(isActive ? 'Removed from wishlist' : 'Added to wishlist');
+                }
+            } catch (error) {
+                console.error('Error toggling wishlist:', error);
+                alert('Failed to update wishlist');
+            }
+        }
+
+        function bookHostel() {
+            window.location.href = `/book/${hostelId}`;
+        }
+
+        function contactOwner() {
+            alert('Contact feature coming soon!');
+        }
+
+        function shareHostel() {
+            if (navigator.share) {
+                navigator.share({
+                    title: hostelData.name,
+                    text: `Check out ${hostelData.name} on Hostelo Hub!`,
+                    url: window.location.href
+                });
+            } else {
+                navigator.clipboard.writeText(window.location.href);
+                alert('Link copied to clipboard!');
+            }
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diff = Math.floor((now - date) / (1000 * 60 * 60 * 24));
+            
+            if (diff < 1) return 'Today';
+            if (diff < 7) return `${diff} days ago`;
+            if (diff < 30) return `${Math.floor(diff / 7)} weeks ago`;
+            if (diff < 365) return `${Math.floor(diff / 30)} months ago`;
+            return date.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+        }
+    </script>
+    <script src="{{ url_for('static', filename='user_script.js') }}"></script>
+</body>
+</html>

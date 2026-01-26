@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Hostelo Hub Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+    
+    </head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-building"></i>
+                <span>Hostelo Hub</span>
+            </div>
+        </div>
+
+        <nav class="nav-menu">
+            <div class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <a href="/admin/dashboard" class="nav-item">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/admin/analytics" class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Analytics</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Management</div>
+                <a href="/admin/hostels" class="nav-item">
+                    <i class="fas fa-hotel"></i>
+                    <span>Hostels</span>
+                </a>
+                <a href="/admin/bookings" class="nav-item">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Bookings</span>
+                    <span class="nav-badge" id="pending-bookings-count">0</span>
+                </a>
+                <a href="/admin/students" class="nav-item">
+                    <i class="fas fa-users"></i>
+                    <span>Students</span>
+                </a>
+                <a href="/admin/reviews" class="nav-item">
+                    <i class="fas fa-star"></i>
+                    <span>Reviews</span>
+                    <span class="nav-badge" id="pending-reviews-count">0</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Configuration</div>
+                <a href="/admin/settings" class="nav-item active">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-content">
+            <div class="page-header">
+                <h1 class="page-title">Settings</h1>
+                <p class="page-subtitle">Configure your platform settings and preferences</p>
+            </div>
+
+            <div class="settings-grid">
+                <!-- Navigation -->
+                <div class="settings-nav">
+                    <a class="nav-item active" data-section="referral" href="#referral">
+                        <i class="fas fa-gift"></i>
+                        <span>Referral Program</span>
+                    </a>
+                    <a class="nav-item" data-section="cities" href="#cities">
+                        <i class="fas fa-map-marked-alt"></i>
+                        <span>Cities & Locations</span>
+                    </a>
+                    <a class="nav-item" data-section="notifications" href="#notifications">
+                        <i class="fas fa-bell"></i>
+                        <span>Notifications</span>
+                    </a>
+                    <a class="nav-item" data-section="general" href="#general">
+                        <i class="fas fa-cog"></i>
+                        <span>General Settings</span>
+                    </a>
+                    <a class="nav-item" data-section="security" href="#security">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Security</span>
+                    </a>
+                    <hr>
+                    <a class="nav-item" data-section="locality" href="#locality">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Add Locality</span>
+                    </a>
+                    <a class="nav-item" data-section="owner" href="#owner">
+                        <i class="fas fa-star"></i>
+                        <span>Hostel Owners</span>
+                    </a>
+                </div>
+
+                <!-- Content -->
+                <div>
+                    <!-- Referral Program Settings -->
+                    <div class="settings-content active" id="referral-section">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Configure referral bonuses and rewards for your users</span>
+                        </div>
+
+                        <div class="stats-row">
+                            <div class="stat-box">
+                                <div class="stat-label">Total Referrals</div>
+                                <div class="stat-value" id="total-referrals">0</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">Total Payout</div>
+                                <div class="stat-value" id="total-payout">₹0</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">Active Users</div>
+                                <div class="stat-value" id="active-referrers">0</div>
+                            </div>
+                        </div>
+
+                        <div class="settings-card">
+                            <div class="card-header">
+                                <h3 class="card-title">Referral Configuration</h3>
+                                <p class="card-subtitle">Set bonus amounts and conditions</p>
+                            </div>
+                            <div class="card-body">
+                                <form id="referral-form">
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label class="form-label">Referrer Bonus (₹)</label>
+                                            <div class="input-group">
+                                                <span class="input-prefix">₹</span>
+                                                <input type="number" class="form-input" id="referrer-bonus" placeholder="500" required>
+                                            </div>
+                                            <div class="form-help">Amount given to the person who refers</div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label">Referee Bonus (₹)</label>
+                                            <div class="input-group">
+                                                <span class="input-prefix">₹</span>
+                                                <input type="number" class="form-input" id="referee-bonus" placeholder="300" required>
+                                            </div>
+                                            <div class="form-help">Amount given to the new user</div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label">Minimum Booking Amount (₹)</label>
+                                            <div class="input-group">
+                                                <span class="input-prefix">₹</span>
+                                                <input type="number" class="form-input" id="min-booking" placeholder="1000" required>
+                                            </div>
+                                            <div class="form-help">Minimum booking required for referral</div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label">Max Referrals Per User</label>
+                                            <input type="number" class="form-input" id="max-referrals" placeholder="50" required>
+                                            <div class="form-help">Maximum number of referrals allowed</div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label">Valid Until (Optional)</label>
+                                            <input type="date" class="form-input" id="valid-until">
+                                            <div class="form-help">Leave empty for no expiry</div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label">Program Status</label>
+                                            <div class="toggle-switch">
+                                                <input type="checkbox" id="is-active" checked>
+                                                <span class="toggle-slider"></span>
+                                            </div>
+                                            <div class="form-help">Enable or disable the referral program</div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="card-footer">
+                                <button class="btn btn-outline" onclick="resetReferralForm()">Reset</button>
+                                <button class="btn btn-primary" onclick="saveReferralConfig()">
+                                    <i class="fas fa-save"></i>
+                                    Save Changes
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cities & Locations -->
+                    <div class="settings-content" id="cities-section">
+                        <div class="settings-card">
+                            <div class="card-header">
+                                <h3 class="card-title">Manage Cities</h3>
+                                <p class="card-subtitle">Add or manage cities where you operate</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="city-list" id="cities-list">
+                                    <!-- Cities will be loaded here -->
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <button class="btn btn-primary" onclick="addNewCity()">
+                                    <i class="fas fa-plus"></i>
+                                    Add New City
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notifications -->
+                    <div class="settings-content" id="notifications-section">
+                        <div class="settings-card">
+                            <div class="card-header">
+                                <h3 class="card-title">Notification Preferences</h3>
+                                <p class="card-subtitle">Configure notification settings</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="toggle-group">
+                                    <div class="toggle-info">
+                                        <div class="toggle-title">Email Notifications</div>
+                                        <div class="toggle-desc">Receive email alerts for important events</div>
+                                    </div>
+                                    <div class="toggle-switch">
+                                        <input type="checkbox" id="email-notif" checked>
+                                        <span class="toggle-slider"></span>
+                                    </div>
+                                </div>
+
+                                <div class="toggle-group">
+                                    <div class="toggle-info">
+                                        <div class="toggle-title">Booking Alerts</div>
+                                        <div class="toggle-desc">Get notified when new bookings are made</div>
+                                    </div>
+                                    <div class="toggle-switch">
+                                        <input type="checkbox" id="booking-notif" checked>
+                                        <span class="toggle-slider"></span>
+                                    </div>
+                                </div>
+
+                                <div class="toggle-group">
+                                    <div class="toggle-info">
+                                        <div class="toggle-title">Review Alerts</div>
+                                        <div class="toggle-desc">Notify when new reviews need approval</div>
+                                    </div>
+                                    <div class="toggle-switch">
+                                        <input type="checkbox" id="review-notif" checked>
+                                        <span class="toggle-slider"></span>
+                                    </div>
+                                </div>
+
+                                <div class="toggle-group">
+                                    <div class="toggle-info">
+                                        <div class="toggle-title">Daily Report</div>
+                                        <div class="toggle-desc">Receive daily summary via email</div>
+                                    </div>
+                                    <div class="toggle-switch">
+                                        <input type="checkbox" id="daily-report">
+                                        <span class="toggle-slider"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-save"></i>
+                                    Save Preferences
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- General Settings -->
+                    <div class="settings-content" id="general-section">
+                        <div class="settings-card">
+                            <div class="card-header">
+                                <h3 class="card-title">General Settings</h3>
+                                <p class="card-subtitle">Configure platform-wide settings</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label class="form-label">Platform Name</label>
+                                    <input type="text" class="form-input" value="Hostelo Hub" placeholder="Platform Name">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Support Email</label>
+                                    <input type="email" class="form-input" value="support@hostelohub.com" placeholder="support@example.com">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Support Phone</label>
+                                    <input type="tel" class="form-input" value="+91 1234567890" placeholder="+91 XXXXXXXXXX">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Currency</label>
+                                    <select class="form-select">
+                                        <option value="INR" selected>INR (₹)</option>
+                                        <option value="USD">USD ($)</option>
+                                        <option value="EUR">EUR (€)</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Timezone</label>
+                                    <select class="form-select">
+                                        <option value="Asia/Kolkata" selected>Asia/Kolkata (IST)</option>
+                                        <option value="UTC">UTC</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-save"></i>
+                                    Save Settings
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Security Settings -->
+                    <div class="settings-content" id="security-section">
+                        <div class="settings-card">
+                            <div class="card-header">
+                                <h3 class="card-title">Change Password</h3>
+                                <p class="card-subtitle">Update your admin password</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label class="form-label">Current Password</label>
+                                    <input type="password" class="form-input" placeholder="Enter current password">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">New Password</label>
+                                    <input type="password" class="form-input" placeholder="Enter new password">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Confirm New Password</label>
+                                    <input type="password" class="form-input" placeholder="Confirm new password">
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-lock"></i>
+                                    Update Password
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="settings-card">
+                            <div class="card-header">
+                                <h3 class="card-title">Two-Factor Authentication</h3>
+                                <p class="card-subtitle">Add an extra layer of security</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="toggle-group">
+                                    <div class="toggle-info">
+                                        <div class="toggle-title">Enable 2FA</div>
+                                        <div class="toggle-desc">Require verification code for login</div>
+                                    </div>
+                                    <div class="toggle-switch">
+                                        <input type="checkbox" id="enable-2fa">
+                                        <span class="toggle-slider"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Add Locality -->
+                    <div class="settings-content" id="locality-section">
+                        <div class="settings-card">
+                            <div class="card-header">
+                                <h3 class="card-title">Add New Locality</h3>
+                                <p class="card-subtitle">Add a new locality to an existing city</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label class="form-label">City</label>
+                                    <select class="form-select" id="city-select">
+                                        <option value="">Select a city</option>
+                                        <!-- Options will be populated dynamically -->
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Locality Name</label>
+                                    <input type="text" class="form-input" id="locality-name" placeholder="Enter locality name">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Pin Code</label>
+                                    <input type="number" class="form-input" id="locality-pincode" placeholder="Enter pin code">
+                                    <input type="button" class="btn btn-outline" value="Find" onclick="mark_pincode_on_map()">
+                                </div>
+
+                                <div class="form-group">
+                                    <div id="map" style="height: 400px;"></div>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <button class="btn btn-primary" onclick="addLocality()">
+                                    <i class="fas fa-plus"></i>
+                                    Add Locality
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Add Hostel Owner -->
+                    <div class="settings-content" id="owner-section">
+
+                        <div class="settings-card">
+                            <div class="card-header">
+                                <h3 class="card-title">Add New Owner</h3>
+                                <p class="card-subtitle">Add a new Hostel Owner</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label class="form-label required">Owner Name</label>
+                                    <input type="text" class="form-input" id="owner_name" placeholder="Enter owner name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label required">Phone Number (10 digits)</label>
+                                    <input type="number" class="form-input" id="owner_phone" placeholder="Enter phone number" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label required">Owner Email</label>
+                                    <input type="text" class="form-input" id="owner_email" placeholder="Enter owner email" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label required">Owner Address</label>
+                                    <input type="text" class="form-input" id="owner_address" placeholder="Enter owner address" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Owner Bank Account (Optional) </label>
+                                    <input type="number" class="form-input" id="owner_bank" placeholder="Enter owner bank account number">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label required">Bank IFSC code (Optional) </label>
+                                    <input type="text" class="form-input" id="owner_ifsc" placeholder="Enter Bank's IFSC code" required>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <button class="btn btn-primary" onclick="addOwner()">
+                                    <i class="fas fa-plus"></i>
+                                    Register New Owner
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="settings-card">
+                            <div class="card-header">
+                                <h3 class="card-title">Registerd Hostel Owners</h3>
+                                <p class="card-subtitle">List of registerd Hostel Owners</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-card">
+                                    <div class="table-header">
+                                        <h3 class="table-title">All Owners</h3>
+                                    </div>
+                                    <div class="table-container">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Owner Name</th>
+                                                    <th>Email</th>
+                                                    <th>Address</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="students-table">
+                                                <tr>
+                                                    <td colspan="7" class="empty-state">
+                                                        <i class="fas fa-spinner fa-spin"></i>
+                                                        <p>Loading Owners...</p>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="pagination" id="pagination">
+                                        <!-- Pagination will be generated here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Initialize map
+        const map = L.map('map').setView([20.5937, 78.9629], 5); // Centered on India
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+        let pincodeLayer;
+        function mark_pincode_on_map() {
+            const pincode = document.getElementById('locality-pincode').value;
+
+            if (!pincode) {
+            return;
+            }
+
+            if (isNaN(pincode) || pincode.length < 3) {
+                return;
+            }
+
+            // Remove old pincode layer
+            if (pincodeLayer) {
+            map.removeLayer(pincodeLayer);
+            }
+
+            const url = `https://nominatim.openstreetmap.org/search?postalcode=${pincode}&country=india&format=json&polygon_geojson=1`;
+
+            const response = fetch(url).then(res => res.json()).then(data => {
+                if (!data.length || !data[0].geojson) {
+                    alert('Pincode boundary not found');
+                    return;
+                }
+
+                // Draw polygon
+                pincodeLayer = L.geoJSON(data[0].geojson, {
+                    style: {
+                        color: 'blue',
+                        weight: 2,
+                        fillColor: 'lightblue',
+                        fillOpacity: 0.4
+                    }
+                }).addTo(map);
+
+                map.fitBounds(pincodeLayer.getBounds());
+            });
+        }
+        async function loadOwners(){
+            try{
+                const response = await fetch('/admin/api/hostel-owners');
+                const owners = await response.json();
+                const students = owners.owners.reverse();
+                console.log(students);
+                const tbody = document.getElementById('students-table');
+                if (!students || students.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="empty-state">
+                                <i class="fas fa-users"></i>
+                                <p>No owners found</p>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                tbody.innerHTML = students.map(student => `
+                    <tr>
+                        <td>
+                            <div class="student-info">
+                                <div class="student-avatar">${student.owner_name ? student.owner_name.charAt(0).toUpperCase() : 'S'}</div>
+                                <div class="student-details">
+                                    <div class="student-name">${student.owner_name || 'N/A'}</div>
+                                    <div class="student-contact">${student.owner_phone}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div>${student.owner_email || 'N/A'}</div>
+                        </td>
+                        <td>
+                            <div>${student.owner_address || 'N/A'}</div>
+                        </td>
+                    </tr>
+                `).join('');
+            }catch (error){
+                console.error("Error while loading Owner list", error);
+            }
+        }
+        function addLocality() {
+            const cityId = document.getElementById('city-select').value;
+            const localityName = document.getElementById('locality-name').value;
+            const pincode = document.getElementById('locality-pincode').value;
+
+            if (!cityId || !localityName || !pincode) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            fetch('/admin/api/localities/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ city_id: cityId, name: localityName, pincode: pincode })
+            }).then(() => {
+                alert('Locality added successfully!');
+                document.getElementById('locality-name').value = '';
+                document.getElementById('locality-pincode').value = '';
+                if (pincodeLayer) {
+                    map.removeLayer(pincodeLayer);
+                }
+            });
+        }
+        function addOwner(){
+            const ownerName = document.getElementById('owner_name').value.trim();
+            const ownerPhone = document.getElementById('owner_phone').value.trim();
+            const ownerEmail = document.getElementById('owner_email').value.trim();
+            const ownerAddress = document.getElementById('owner_address').value.trim();
+            const ownerBank = document.getElementById('owner_bank').value.trim();
+            const ownerIfsc = document.getElementById('owner_ifsc').value.trim();
+
+            // Validation
+            if (!ownerName || !ownerPhone || !ownerEmail || !ownerAddress) {
+                showAlert('Please fill all required fields', 'danger');
+                return;
+            }
+
+            if (ownerPhone.length !== 10 || isNaN(ownerPhone)) {
+                showAlert('Phone number must be exactly 10 digits', 'danger');
+                return;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(ownerEmail)) {
+                showAlert('Please enter a valid email address', 'danger');
+                return;
+            }
+
+            // Submit form
+            fetch('/admin/api/hostel-owners/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    owner_name: ownerName,
+                    owner_phone: ownerPhone,
+                    owner_email: ownerEmail,
+                    owner_address: ownerAddress,
+                    owner_bank: ownerBank || null,
+                    owner_ifsc: ownerIfsc || null
+                })
+            }).then(response => {
+                if (response.ok) {
+                    showAlert('Owner registered successfully!', 'success');
+                    document.getElementById('owner_name').value = '';
+                    document.getElementById('owner_phone').value = '';
+                    document.getElementById('owner_email').value = '';
+                    document.getElementById('owner_address').value = '';
+                    document.getElementById('owner_bank').value = '';
+                    document.getElementById('owner_ifsc').value = '';
+                    loadOwners();
+                } else {
+                    showAlert('Failed to register owner', 'danger');
+                }
+            }).catch(error => {
+                console.error('Error registering owner:', error);
+                showAlert('Error registering owner', 'danger');
+            });
+        }
+        // Navigation handling
+        document.querySelectorAll('.settings-nav .nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.settings-nav .nav-item').forEach(i => i.classList.remove('active'));
+                document.querySelectorAll('.settings-content').forEach(c => c.classList.remove('active'));
+                
+                this.classList.add('active');
+                document.getElementById(this.dataset.section + '-section').classList.add('active');
+            });
+        });
+
+        // Load referral configuration
+        async function loadReferralConfig() {
+            try {
+                const response = await fetch('/admin/api/referral/config');
+                const config = await response.json();
+                
+                if (config) {
+                    document.getElementById('referrer-bonus').value = config.referrer_bonus;
+                    document.getElementById('referee-bonus').value = config.referee_bonus;
+                    document.getElementById('min-booking').value = config.min_booking_amount;
+                    document.getElementById('max-referrals').value = config.max_referrals_per_user;
+                    document.getElementById('is-active').checked = config.is_active;
+                    
+                    if (config.valid_until) {
+                        document.getElementById('valid-until').value = config.valid_until.split('T')[0];
+                    }
+                }
+                
+                const stats = await fetch('/admin/api/referral/stats').then(r => r.json());
+                document.getElementById('total-referrals').textContent = stats.total_referrals;
+                document.getElementById('total-payout').textContent = `₹${stats.total_referral_payout.toLocaleString()}`;
+                
+            } catch (error) {
+                console.error('Error loading referral config:', error);
+            }
+        }
+
+        async function saveReferralConfig() {
+            try {
+                const data = {
+                    referrer_bonus: parseFloat(document.getElementById('referrer-bonus').value),
+                    referee_bonus: parseFloat(document.getElementById('referee-bonus').value),
+                    min_booking_amount: parseFloat(document.getElementById('min-booking').value),
+                    max_referrals_per_user: parseInt(document.getElementById('max-referrals').value),
+                    is_active: document.getElementById('is-active').checked,
+                    valid_until: document.getElementById('valid-until').value || null
+                };
+                
+                const response = await fetch('/admin/api/referral/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    showAlert('Referral configuration saved successfully!', 'success');
+                } else {
+                    throw new Error('Failed to save configuration');
+                }
+            } catch (error) {
+                console.error('Error saving referral config:', error);
+                showAlert('Error saving configuration', 'danger');
+            }
+        }
+
+        function resetReferralForm() {
+            loadReferralConfig();
+        }
+
+        async function loadCities() {
+            try {
+                const response = await fetch('/admin/api/cities');
+                const cities = await response.json();
+                
+                const container = document.getElementById('cities-list');
+                container.innerHTML = cities.map(city => `
+                    <div class="city-item">
+                        <div class="city-info">
+                            <div class="city-icon">
+                                <i class="fas fa-city"></i>
+                            </div>
+                            <div>
+                                <div class="city-name">${city.city}</div>
+                                <div class="city-state">${city.state || 'N/A'}</div>
+                            </div>
+                            
+                        <span class="badge badge-warning">${city.localities} Localities</span>
+                        </div>
+                        <span class="badge badge-success">${city.hostels} Hostels</span>
+                    </div>
+                `).join('');
+                const citySelect = document.getElementById('city-select');
+                citySelect.innerHTML = '<option value="">Select a city</option>' + cities.map(city => `
+                    <option value="${city.id}">${city.city}, ${city.state || 'N/A'}</option>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading cities:', error);
+            }
+        }
+
+        function addNewCity() {
+            const name = prompt('Enter city name:');
+            const state = prompt('Enter state:');
+            
+            if (name && state) {
+                fetch('/admin/api/cities/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, state })
+                }).then(() => {
+                    loadCities();
+                    showAlert('City added successfully!', 'success');
+                });
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = `<i class="fas fa-check-circle"></i><span>${message}</span>`;
+            alertDiv.style.position = 'fixed';
+            alertDiv.style.top = '20px';
+            alertDiv.style.right = '20px';
+            alertDiv.style.zIndex = '10000';
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => alertDiv.remove(), 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadReferralConfig();
+            loadCities();
+            loadOwners();
+        });
+    </script>
+</body>
+</html>

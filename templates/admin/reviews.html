@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reviews Management - Hostelo Hub Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    </head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-building"></i>
+                <span>Hostelo Hub</span>
+            </div>
+        </div>
+
+        <nav class="nav-menu">
+            <div class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <a href="/admin/dashboard" class="nav-item">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/admin/analytics" class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Analytics</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Management</div>
+                <a href="/admin/hostels" class="nav-item">
+                    <i class="fas fa-hotel"></i>
+                    <span>Hostels</span>
+                </a>
+                <a href="/admin/bookings" class="nav-item">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Bookings</span>
+                    <span class="nav-badge" id="pending-bookings-count">0</span>
+                </a>
+                <a href="/admin/students" class="nav-item">
+                    <i class="fas fa-users"></i>
+                    <span>Students</span>
+                </a>
+                <a href="/admin/reviews" class="nav-item active">
+                    <i class="fas fa-star"></i>
+                    <span>Reviews</span>
+                    <span class="nav-badge" id="pending-reviews-count">0</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Configuration</div>
+                <a href="/admin/settings" class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        
+        <div class="page-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Reviews Management</h1>
+                    <p class="page-subtitle">Moderate and manage customer reviews</p>
+                </div>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="stat-label">Pending Reviews</div>
+                    <div class="stat-value" id="pending-count">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Approved Today</div>
+                    <div class="stat-value" id="approved-today">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Average Rating</div>
+                    <div class="stat-value" id="avg-rating">0.0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Total Reviews</div>
+                    <div class="stat-value" id="total-reviews">0</div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="pending">Pending Approval</button>
+                <button class="tab-btn" data-tab="approved">Approved</button>
+                <button class="tab-btn" data-tab="all">All Reviews</button>
+            </div>
+
+            <!-- Pending Reviews Tab -->
+            <div class="tab-content active" id="pending-tab">
+                <div class="reviews-grid" id="pending-reviews">
+                    <div class="empty-state">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading reviews...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Approved Reviews Tab -->
+            <div class="tab-content" id="approved-tab">
+                <div class="reviews-grid" id="approved-reviews">
+                    <div class="empty-state">
+                        <i class="fas fa-check-circle"></i>
+                        <p>No approved reviews to display</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Reviews Tab -->
+            <div class="tab-content" id="all-tab">
+                <div class="reviews-grid" id="all-reviews">
+                    <div class="empty-state">
+                        <i class="fas fa-star"></i>
+                        <p>No reviews to display</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Reject Review Modal -->
+    <div class="modal" id="rejectModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Reject Review</h3>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Rejection Reason (Optional)</label>
+                    <textarea class="form-textarea" id="reject-reason" placeholder="Enter reason for rejection..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeRejectModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmReject()">
+                    <i class="fas fa-times"></i>
+                    Reject Review
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentReviewId = null;
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                this.classList.add('active');
+                document.getElementById(this.dataset.tab + '-tab').classList.add('active');
+                
+                loadReviews(this.dataset.tab);
+            });
+        });
+
+        async function loadReviews(type = 'pending') {
+            try {
+                let endpoint = '/admin/api/reviews/pending';
+                
+                if (type === 'approved') {
+                    endpoint = '/admin/api/reviews/approved';
+                } else if (type === 'all') {
+                    endpoint = '/admin/api/reviews/all';
+                }
+                
+                const response = await fetch(endpoint);
+                const data = await response.json();
+                
+                renderReviews(data.reviews || data, type);
+            } catch (error) {
+                console.error('Error loading reviews:', error);
+                document.getElementById(`${type}-reviews`).innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Error loading reviews</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function loadStats() {
+            try {
+                const overview = await fetch('/admin/api/overview').then(r => r.json());
+                document.getElementById('pending-count').textContent = overview.pending_reviews;
+                document.getElementById('pending-reviews-count').textContent = overview.pending_reviews;
+                
+                const allReviews = await fetch('/admin/api/reviews/all').then(r => r.json());
+                document.getElementById('total-reviews').textContent = allReviews.total || 0;
+                
+                let totalRating = 0;
+                let count = 0;
+                (allReviews.reviews || []).forEach(r => {
+                    totalRating += r.rating;
+                    count++;
+                });
+                document.getElementById('avg-rating').textContent = count > 0 ? (totalRating / count).toFixed(1) : '0.0';
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        function renderReviews(reviews, type) {
+            const container = document.getElementById(`${type}-reviews`);
+            
+            if (!reviews || reviews.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-star"></i>
+                        <p>No ${type} reviews found</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = reviews.map(review => `
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="review-student">
+                            <div class="student-avatar">${review.student_name.charAt(0).toUpperCase()}</div>
+                            <div class="student-info">
+                                <div class="student-name">${review.student_name}</div>
+                                <div class="review-date">${new Date(review.created_at).toLocaleDateString('en-US', { 
+                                    year: 'numeric', 
+                                    month: 'short', 
+                                    day: 'numeric' 
+                                })}</div>
+                            </div>
+                        </div>
+                        <div class="rating-stars">
+                            ${renderStars(review.rating)}
+                        </div>
+                    </div>
+                    
+                    <div class="review-hostel">
+                        <i class="fas fa-hotel"></i>
+                        <div>
+                            <div class="hostel-name">${review.hostel_name}</div>
+                            <div class="hostel-location">${review.hostel_city || 'N/A'}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="review-text">
+                        ${review.review_text || 'No text provided'}
+                    </div>
+                    
+                    ${type === 'pending' ? `
+                        <div class="review-actions">
+                            <button class="btn btn-success" onclick="approveReview(${review.id})">
+                                <i class="fas fa-check"></i>
+                                Approve
+                            </button>
+                            <button class="btn btn-danger" onclick="showRejectModal(${review.id})">
+                                <i class="fas fa-times"></i>
+                                Reject
+                            </button>
+                        </div>
+                    ` : type === 'approved' ? `
+                        <div class="review-actions">
+                            <span class="badge badge-success">
+                                <i class="fas fa-check"></i>
+                                Approved
+                            </span>
+                        </div>
+                    ` : `
+                        <div class="review-actions">
+                            <span class="badge ${review.is_approved ? 'badge-success' : 'badge-warning'}">
+                                ${review.is_approved ? 'Approved' : 'Pending'}
+                            </span>
+                        </div>
+                    `}
+                </div>
+            `).join('');
+        }
+
+        function renderStars(rating) {
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                html += `<i class="fas fa-star star ${i <= rating ? 'filled' : ''}"></i>`;
+            }
+            return html;
+        }
+
+        async function approveReview(reviewId) {
+            if (!confirm('Are you sure you want to approve this review?')) return;
+            
+            try {
+                const response = await fetch(`/admin/api/reviews/${reviewId}/approve`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    showAlert('Review approved successfully!', 'success');
+                    loadReviews('pending');
+                    loadStats();
+                } else {
+                    throw new Error('Failed to approve review');
+                }
+            } catch (error) {
+                console.error('Error approving review:', error);
+                showAlert('Error approving review', 'danger');
+            }
+        }
+
+        function showRejectModal(reviewId) {
+            currentReviewId = reviewId;
+            document.getElementById('reject-reason').value = '';
+            document.getElementById('rejectModal').classList.add('show');
+        }
+
+        function closeRejectModal() {
+            currentReviewId = null;
+            document.getElementById('rejectModal').classList.remove('show');
+        }
+
+        async function confirmReject() {
+            if (!currentReviewId) return;
+            
+            const reason = document.getElementById('reject-reason').value;
+            
+            try {
+                const response = await fetch(`/admin/api/reviews/${currentReviewId}/reject`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ reason })
+                });
+                
+                if (response.ok) {
+                    showAlert('Review rejected successfully!', 'success');
+                    closeRejectModal();
+                    loadReviews('pending');
+                    loadStats();
+                } else {
+                    throw new Error('Failed to reject review');
+                }
+            } catch (error) {
+                console.error('Error rejecting review:', error);
+                showAlert('Error rejecting review', 'danger');
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            alertDiv.style.position = 'fixed';
+            alertDiv.style.top = '20px';
+            alertDiv.style.right = '20px';
+            alertDiv.style.zIndex = '10000';
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadReviews('pending');
+            loadStats();
+        });
+
+        document.getElementById('rejectModal').addEventListener('click', (e) => {
+            if (e.target.id === 'rejectModal') {
+                closeRejectModal();
+            }
+        });
+    </script>
+</body>
+</html>

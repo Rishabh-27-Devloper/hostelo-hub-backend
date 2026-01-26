@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Hostelo Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #F5F7FA;
+            color: #333;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .logo .blue { color: #2E5C8A; }
+        .logo .orange { color: #F7931E; }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 15px;
+            border-radius: 25px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Main Container */
+        .settings-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 30px;
+        }
+
+        /* Sidebar */
+        .settings-sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 25px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .settings-menu {
+            list-style: none;
+        }
+
+        .settings-menu li {
+            margin-bottom: 5px;
+        }
+
+        .settings-menu a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 25px;
+            color: #666;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            cursor: pointer;
+        }
+
+        .settings-menu a:hover,
+        .settings-menu a.active {
+            background: linear-gradient(90deg, rgba(247,147,30,0.1) 0%, transparent 100%);
+            color: #F7931E;
+            border-left-color: #F7931E;
+        }
+
+        .settings-menu a i {
+            font-size: 18px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Content Area */
+        .settings-content {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            min-height: 600px;
+        }
+
+        .settings-section {
+            display: none;
+        }
+
+        .settings-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            border-bottom: 2px solid #F0F0F0;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .section-header h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .section-header p {
+            color: #999;
+            font-size: 14px;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #F7931E;
+        }
+
+        .form-group input:disabled {
+            background: #F5F5F5;
+            cursor: not-allowed;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #F7931E;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #e58516;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(247,147,30,0.3);
+        }
+
+        .btn-secondary {
+            background: #F0F0F0;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #E0E0E0;
+        }
+
+        .btn-danger {
+            background: #F44336;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #d32f2f;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #F0F0F0;
+        }
+
+        /* Profile Photo */
+        .profile-photo-section {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            padding: 30px;
+            background: #F9F9F9;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .profile-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            font-weight: 600;
+        }
+
+        .photo-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Privacy Settings */
+        .privacy-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border: 2px solid #F0F0F0;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .privacy-info h3 {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .privacy-info p {
+            font-size: 13px;
+            color: #999;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 30px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background-color: #F7931E;
+        }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(30px);
+        }
+
+        /* Saved Locations */
+        .location-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border: 2px solid #F0F0F0;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .location-info i {
+            color: #F7931E;
+            margin-right: 10px;
+        }
+
+        .location-info h3 {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .location-info p {
+            font-size: 13px;
+            color: #999;
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .alert-success {
+            background: #E8F5E9;
+            color: #4CAF50;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .alert-error {
+            background: #FFEBEE;
+            color: #F44336;
+            border-left: 4px solid #F44336;
+        }
+
+        .alert-info {
+            background: #E3F2FD;
+            color: #2196F3;
+            border-left: 4px solid #2196F3;
+        }
+
+        /* Security Section */
+        .security-card {
+            padding: 25px;
+            border: 2px solid #F0F0F0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .security-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .security-card h3 i {
+            color: #F7931E;
+        }
+
+        /* Account Actions */
+        .danger-zone {
+            background: #FFF5F5;
+            border: 2px solid #FFCDD2;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .danger-zone h3 {
+            color: #F44336;
+            margin-bottom: 10px;
+        }
+
+        .danger-zone p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .settings-container {
+                grid-template-columns: 1fr;
+            }
+
+            .settings-sidebar {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .settings-content {
+                padding: 20px;
+            }
+
+            .profile-photo-section {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+        #alertContainer {
+            position: fixed !important;
+            top: 80px;
+            right: 20px;
+            z-index: 2000;
+            width: auto;
+            max-width: 300px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="logo" onclick="window.location.href='/'">
+                <div class="logo-icon">
+                    <i class="fas fa-building"></i>
+                </div>
+                <span><span class="blue">Hostelo</span><span class="orange">Hub</span><sup>™</sup></span>
+            </div>
+            
+            <div class="user-menu">
+                <div class="user-avatar" id="userAvatar">A</div>
+                <span id="userName">Loading...</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Settings Container -->
+    <div class="settings-container">
+        <!-- Sidebar -->
+        <aside class="settings-sidebar">
+            <ul class="settings-menu">
+                <li><a href="#profile" class="active" onclick="showSection('profile')">
+                    <i class="fas fa-user"></i> Profile Settings
+                </a></li>
+                <li><a href="#account" onclick="showSection('account')">
+                    <i class="fas fa-user-cog"></i> Account Details
+                </a></li>
+                <li><a href="#security" onclick="showSection('security')">
+                    <i class="fas fa-shield-alt"></i> Security
+                </a></li>
+                <!-- <li><a href="#privacy" onclick="showSection('privacy')">
+                    <i class="fas fa-lock"></i> Privacy
+                </a></li>
+                <li><a href="#locations" onclick="showSection('locations')">
+                    <i class="fas fa-map-marker-alt"></i> Saved Locations
+                </a></li> -->
+                <li><a href="#notifications" onclick="showSection('notifications')">
+                    <i class="fas fa-bell"></i> Notifications
+                </a></li>
+                <li><a href="/profile">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a></li>
+            </ul>
+        </aside>
+
+        <!-- Content -->
+        <main class="settings-content">
+            <div id="alertContainer"></div>
+
+            <!-- Profile Settings Section -->
+            <section id="profile" class="settings-section active">
+                <div class="section-header">
+                    <h1>Profile Settings</h1>
+                    <p>Manage your personal information</p>
+                </div>
+
+                <div class="profile-photo-section">
+                    <div class="profile-photo" id="profilePhoto">A</div>
+                    <div class="photo-actions">
+                        <h3 id="profileName">Your Name</h3>
+                        <p style="color: #999; font-size: 14px;">Profile photo coming soon!</p>
+                    </div>
+                </div>
+
+                <form id="profileForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Name *</label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="email" name="email">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Phone Number *</label>
+                            <input type="tel" id="phone" name="phone" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>Coaching Institute</label>
+                            <input type="text" id="coaching_institute" name="coaching_institute">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>City *</label>
+                            <select id="city" name="city" required>
+                                <option value="">Select City</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Locality *</label>
+                            <select id="locality" name="locality" required>
+                                <option value="">Select Locality</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Pincode</label>
+                        <input type="text" id="pincode" name="pincode" maxlength="6">
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="loadProfile()">
+                            <i class="fas fa-undo"></i> Reset
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Account Details Section -->
+            <section id="account" class="settings-section">
+                <div class="section-header">
+                    <h1>Account Details</h1>
+                    <p>View your account information</p>
+                </div>
+
+                <div class="security-card">
+                    <h3><i class="fas fa-info-circle"></i> Account Information</h3>
+                    <div class="form-group">
+                        <label>Account ID</label>
+                        <input type="text" id="accountUuid" disabled>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Member Since</label>
+                            <input type="text" id="memberSince" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>Last Login</label>
+                            <input type="text" id="lastLogin" disabled>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Referral Code</label>
+                            <input type="text" id="referralCode" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>Account Status</label>
+                            <input type="text" id="accountStatus" disabled>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Security Section -->
+            <section id="security" class="settings-section">
+                <div class="section-header">
+                    <h1>Security Settings</h1>
+                    <p>Manage your account security</p>
+                </div>
+
+                <div class="security-card">
+                    <h3><i class="fas fa-phone"></i> Phone Number</h3>
+                    <p>Your phone number is verified and used for login</p>
+                    <div class="form-group">
+                        <input type="tel" id="securityPhone" disabled>
+                    </div>
+                    <p style="color: #999; font-size: 13px; margin-top: 10px;">
+                        <i class="fas fa-check-circle" style="color: #4CAF50;"></i> Verified
+                    </p>
+                </div>
+
+                <div class="security-card">
+                    <h3><i class="fas fa-history"></i> Login Activity</h3>
+                    <p>Monitor your recent login activity</p>
+                    <div id="loginActivity">
+                        <p style="color: #999; margin-top: 15px;">Last login: <span id="lastLoginTime">Loading...</span></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Privacy Section -->
+            <section id="privacy" class="settings-section">
+                <div class="section-header">
+                    <h1>Privacy Settings</h1>
+                    <p>Control your privacy preferences</p>
+                </div>
+
+                <div class="privacy-item">
+                    <div class="privacy-info">
+                        <h3>Profile Visibility</h3>
+                        <p>Allow other users to see your profile</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="profileVisibility" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="privacy-item">
+                    <div class="privacy-info">
+                        <h3>Show Contact Details</h3>
+                        <p>Display your phone number on your profile</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="showContact">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="privacy-item">
+                    <div class="privacy-info">
+                        <h3>Activity Status</h3>
+                        <p>Show when you're active on the platform</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="activityStatus" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Saved Locations Section -->
+            <section id="locations" class="settings-section">
+                <div class="section-header">
+                    <h1>Saved Locations</h1>
+                    <p>Manage your frequently searched locations</p>
+                </div>
+
+                <div id="savedLocationsList">
+                    <p style="color: #999; text-align: center; padding: 40px;">No saved locations yet</p>
+                </div>
+
+                <button class="btn btn-primary" onclick="showAddLocationForm()" style="margin-top: 20px;">
+                    <i class="fas fa-plus"></i> Add New Location
+                </button>
+            </section>
+
+            <!-- Notifications Section -->
+            <section id="notifications" class="settings-section">
+                <div class="section-header">
+                    <h1>Notification Preferences</h1>
+                    <p>Choose what notifications you want to receive</p>
+                </div>
+
+                <div class="privacy-item">
+                    <div class="privacy-info">
+                        <h3>Booking Updates</h3>
+                        <p>Get notified about your booking status</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="notifBookings" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="privacy-item">
+                    <div class="privacy-info">
+                        <h3>Promotional Offers</h3>
+                        <p>Receive special offers and discounts</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="notifOffers" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="privacy-item">
+                    <div class="privacy-info">
+                        <h3>Referral Updates</h3>
+                        <p>Get notified when you earn referral rewards</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="notifReferrals" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="privacy-item">
+                    <div class="privacy-info">
+                        <h3>New Hostels</h3>
+                        <p>Be notified about new hostels in your area</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="notifNewHostels">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-primary" onclick="saveNotificationPreferences()">
+                        <i class="fas fa-save"></i> Save Preferences
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        let studentData = null;
+        let citiesData = [];
+
+        // Show/Hide sections
+        function showSection(sectionId) {
+            document.querySelectorAll('.settings-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+
+            document.querySelectorAll('.settings-menu a').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.closest('a').classList.add('active');
+
+            window.history.pushState({}, '', `#${sectionId}`);
+        }
+
+        // Show alert
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type} show`;
+            alert.innerHTML = `
+                <strong>${type === 'success' ? 'Success!' : type === 'error' ? 'Error!' : 'Info:'}</strong> ${message}
+            `;
+            alertContainer.innerHTML = '';
+            alertContainer.appendChild(alert);
+
+            setTimeout(() => {
+                alert.classList.remove('show');
+                setTimeout(() => alert.remove(), 300);
+            }, 5000);
+        }
+
+        // Load profile data
+        async function loadProfile() {
+            try {
+                const response = await fetch('/api/profile');
+                const data = await response.json();
+
+                if (data.student) {
+                    studentData = data.student;
+                    
+                    // Update navbar
+                    document.getElementById('userName').textContent = studentData.name || 'User';
+                    document.getElementById('userAvatar').textContent = (studentData.name || 'U').charAt(0).toUpperCase();
+
+                    // Profile section
+                    document.getElementById('name').value = studentData.name || '';
+                    document.getElementById('email').value = studentData.email || '';
+                    document.getElementById('phone').value = studentData.phone || '';
+                    document.getElementById('coaching_institute').value = studentData.coaching_institute || '';
+                    document.getElementById('pincode').value = studentData.pincode || '';
+                    
+                    document.getElementById('profilePhoto').textContent = (studentData.name || 'U').charAt(0).toUpperCase();
+                    document.getElementById('profileName').textContent = studentData.name || 'Your Name';
+
+                    // Account section
+                    document.getElementById('accountUuid').value = studentData.uuid || '';
+                    document.getElementById('memberSince').value = studentData.account_created_at ? 
+                        new Date(studentData.account_created_at).toLocaleDateString() : '';
+                    document.getElementById('lastLogin').value = studentData.last_login_at ? 
+                        new Date(studentData.last_login_at).toLocaleString() : 'Just now';
+                    document.getElementById('referralCode').value = studentData.referral_code || '';
+                    document.getElementById('accountStatus').value = studentData.is_active ? 'Active' : 'Inactive';
+
+                    // Security section
+                    document.getElementById('securityPhone').value = studentData.phone || '';
+                    document.getElementById('lastLoginTime').textContent = studentData.last_login_at ? 
+                        new Date(studentData.last_login_at).toLocaleString() : 'Just now';
+
+                    // Load cities and set selected values
+                    await loadCities();
+                    if (studentData.city) {
+                        document.getElementById('city').value = studentData.city;
+                        await loadLocalities(studentData.city);
+                        if (studentData.locality) {
+                            document.getElementById('locality').value = studentData.locality;
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+                showAlert('Failed to load profile data', 'error');
+            }
+        }
+
+        // Load cities
+        async function loadCities() {
+            try {
+                const response = await fetch('/api/cities');
+                const data = await response.json();
+                
+                if (data.success) {
+                    citiesData = data.cities;
+                    const citySelect = document.getElementById('city');
+                    citySelect.innerHTML = '<option value="">Select City</option>';
+                    
+                    citiesData.forEach(city => {
+                        const option = document.createElement('option');
+                        option.value = city.city_name;
+                        option.textContent = city.city_name;
+                        citySelect.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading cities:', error);
+            }
+        }
+
+        // Load localities
+        async function loadLocalities(cityName) {
+            const localitySelect = document.getElementById('locality');
+            localitySelect.innerHTML = '<option value="">Select Locality</option>';
+            
+            const cityData = citiesData.find(c => c.city_name === cityName);
+            if (cityData && cityData.localities) {
+                cityData.localities.forEach(locality => {
+                    const option = document.createElement('option');
+                    option.value = locality.name;
+                    option.textContent = locality.name;
+                    localitySelect.appendChild(option);
+                });
+            }
+        }
+
+        // City change handler
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('city').addEventListener('change', (e) => {
+                loadLocalities(e.target.value);
+            });
+        });
+
+        // Submit profile form
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                city: document.getElementById('city').value,
+                locality: document.getElementById('locality').value,
+                pincode: document.getElementById('pincode').value,
+                coaching_institute: document.getElementById('coaching_institute').value
+            };
+
+            try {
+                const response = await fetch('/api/profile/update', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('Profile updated successfully!', 'success');
+                    studentData = data.student;
+                } else {
+                    showAlert(data.error || 'Failed to update profile', 'error');
+                }
+            } catch (error) {
+                console.error('Error updating profile:', error);
+                showAlert('Failed to update profile', 'error');
+            }
+        });
+
+        // Save notification preferences
+        function saveNotificationPreferences() {
+            const preferences = {
+                bookings: document.getElementById('notifBookings').checked,
+                offers: document.getElementById('notifOffers').checked,
+                referrals: document.getElementById('notifReferrals').checked,
+                newHostels: document.getElementById('notifNewHostels').checked
+            };
+
+            localStorage.setItem('notificationPreferences', JSON.stringify(preferences));
+            showAlert('Notification preferences saved!', 'success');
+        }
+
+        // Load notification preferences
+        function loadNotificationPreferences() {
+            const saved = localStorage.getItem('notificationPreferences');
+            if (saved) {
+                const preferences = JSON.parse(saved);
+                document.getElementById('notifBookings').checked = preferences.bookings !== false;
+                document.getElementById('notifOffers').checked = preferences.offers !== false;
+                document.getElementById('notifReferrals').checked = preferences.referrals !== false;
+                document.getElementById('notifNewHostels').checked = preferences.newHostels || false;
+            }
+        }
+
+        // Show add location form (placeholder)
+        function showAddLocationForm() {
+            showAlert('Add location feature coming soon!', 'info');
+        }
+
+        // Handle hash navigation
+        window.addEventListener('hashchange', () => {
+            const hash = window.location.hash.slice(1);
+            if (hash) {
+                const section = document.getElementById(hash);
+                if (section) {
+                    showSection(hash);
+                }
+            }
+        });
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            loadProfile();
+            loadNotificationPreferences();
+            
+            // Handle initial hash
+            const hash = window.location.hash.slice(1);
+            if (hash && document.getElementById(hash)) {
+                showSection(hash);
+            }
+        });
+    </script>
+</body>
+</html>

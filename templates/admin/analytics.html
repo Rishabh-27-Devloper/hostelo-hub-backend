@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - Hostelo Hub Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    </head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-building"></i>
+                <span>Hostelo Hub</span>
+            </div>
+        </div>
+
+        <nav class="nav-menu">
+            <div class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <a href="/admin/dashboard" class="nav-item">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/admin/analytics" class="nav-item active">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Analytics</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Management</div>
+                <a href="/admin/hostels" class="nav-item">
+                    <i class="fas fa-hotel"></i>
+                    <span>Hostels</span>
+                </a>
+                <a href="/admin/bookings" class="nav-item">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Bookings</span>
+                    <span class="nav-badge" id="pending-bookings-count">0</span>
+                </a>
+                <a href="/admin/students" class="nav-item">
+                    <i class="fas fa-users"></i>
+                    <span>Students</span>
+                </a>
+                <a href="/admin/reviews" class="nav-item">
+                    <i class="fas fa-star"></i>
+                    <span>Reviews</span>
+                    <span class="nav-badge" id="pending-reviews-count">0</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Configuration</div>
+                <a href="/admin/settings" class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search hostels, students, bookings..." id="global-search">
+            </div>
+
+            <div class="topbar-actions">
+                <button class="btn-icon" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </button>
+                
+                <div class="user-menu" onclick="toggleUserMenu()">
+                    <div class="user-avatar">A</div>
+                    <div class="user-info">
+                        <div class="user-name">Admin</div>
+                        <div class="user-role">Super Admin</div>
+                    </div>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </header>
+
+        <div class="page-content">
+            <div class="page-header">
+                <h1 class="page-title">Advanced Analytics</h1>
+                <p class="page-subtitle">Deep insights into your business performance</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="analytics-tabs">
+                <button class="tab-btn active" data-tab="revenue">Revenue Analytics</button>
+                <button class="tab-btn" data-tab="funnel">Booking Funnel</button>
+                <button class="tab-btn" data-tab="students">Student Behavior</button>
+                <button class="tab-btn" data-tab="hostels">Hostel Performance</button>
+            </div>
+
+            <!-- Revenue Tab -->
+            <div class="tab-content active" id="revenue-tab">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">Total Revenue</div>
+                        <div class="metric-value" id="total-revenue">₹0</div>
+                        <div class="metric-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>12.5% from last month</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Average Booking Value</div>
+                        <div class="metric-value" id="avg-booking">₹0</div>
+                        <div class="metric-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>8.2% increase</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Revenue This Month</div>
+                        <div class="metric-value" id="month-revenue">₹0</div>
+                        <div class="metric-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>₹45K growth</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Revenue Today</div>
+                        <div class="metric-value" id="today-revenue">₹0</div>
+                        <div class="metric-change negative">
+                            <i class="fas fa-arrow-down"></i>
+                            <span>vs yesterday</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-grid">
+                    <div class="chart-card full">
+                        <div class="chart-header">
+                            <div>
+                                <h3 class="chart-title">Daily Revenue Trend</h3>
+                                <p class="chart-subtitle">Revenue performance over time</p>
+                            </div>
+                            <div class="chart-actions">
+                                <button class="btn-sm active" data-period="7">7 Days</button>
+                                <button class="btn-sm" data-period="30">30 Days</button>
+                                <button class="btn-sm" data-period="90">90 Days</button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="dailyRevenueChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div>
+                                <h3 class="chart-title">Revenue by City</h3>
+                                <p class="chart-subtitle">City-wise distribution</p>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="cityRevenueChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div>
+                                <h3 class="chart-title">Monthly Trend</h3>
+                                <p class="chart-subtitle">Last 12 months</p>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="monthlyRevenueChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3 class="table-title">Top Revenue Generating Hostels</h3>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Hostel Name</th>
+                                <th>City</th>
+                                <th>Bookings</th>
+                                <th>Total Revenue</th>
+                                <th>Avg. Booking Value</th>
+                            </tr>
+                        </thead>
+                        <tbody id="revenue-hostels-table">
+                            <tr><td colspan="6" style="text-align: center; padding: 40px;">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Booking Funnel Tab -->
+            <div class="tab-content" id="funnel-tab">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">Overall Conversion Rate</div>
+                        <div class="metric-value" id="conversion-rate">0%</div>
+                        <div class="metric-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>3.2% improvement</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Payment Drop-off Rate</div>
+                        <div class="metric-value" id="dropoff-rate">0%</div>
+                        <div class="metric-change negative">
+                            <i class="fas fa-arrow-down"></i>
+                            <span>Needs attention</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Cancellation Rate</div>
+                        <div class="metric-value" id="cancel-rate">0%</div>
+                        <div class="metric-change positive">
+                            <i class="fas fa-arrow-down"></i>
+                            <span>2.1% reduction</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Completion Rate</div>
+                        <div class="metric-value" id="complete-rate">0%</div>
+                        <div class="metric-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>Excellent</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div>
+                                <h3 class="chart-title">Booking Funnel</h3>
+                                <p class="chart-subtitle">Stage-wise breakdown</p>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="funnelChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div>
+                                <h3 class="chart-title">Cancellation Reasons</h3>
+                                <p class="chart-subtitle">Why bookings are cancelled</p>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="cancellationChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3 class="table-title">Payment Drop-off Analysis</h3>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Payment Method</th>
+                                <th>Attempts</th>
+                                <th>Failures</th>
+                                <th>Success Rate</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payment-analysis-table">
+                            <tr><td colspan="5" style="text-align: center; padding: 40px;">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Student Behavior Tab -->
+            <div class="tab-content" id="students-tab">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">Active Students (7d)</div>
+                        <div class="metric-value" id="active-7d">0</div>
+                        <div class="metric-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>15% growth</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Engagement Rate</div>
+                        <div class="metric-value" id="engagement-rate">0%</div>
+                        <div class="metric-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>Good performance</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Booking Conversion</div>
+                        <div class="metric-value" id="booking-conversion">0%</div>
+                        <div class="metric-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>Above average</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Dormant Students</div>
+                        <div class="metric-value" id="dormant-students">0</div>
+                        <div class="metric-change negative">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>Re-engagement needed</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-grid">
+                    <div class="chart-card full">
+                        <div class="chart-header">
+                            <div>
+                                <h3 class="chart-title">Daily Signups</h3>
+                                <p class="chart-subtitle">New student registrations</p>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="signupsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hostel Performance Tab -->
+            <div class="tab-content" id="hostels-tab">
+                <div class="chart-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div>
+                                <h3 class="chart-title">Top Rated Hostels</h3>
+                                <p class="chart-subtitle">Highest customer satisfaction</p>
+                            </div>
+                        </div>
+                        <div class="chart-container" style="overflow-y: auto;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Rank</th>
+                                        <th>Hostel</th>
+                                        <th>Rating</th>
+                                        <th>Reviews</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="top-rated-table">
+                                    <tr><td colspan="4" style="text-align: center; padding: 40px;">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div>
+                                <h3 class="chart-title">Low Vacancy Alerts</h3>
+                                <p class="chart-subtitle">Hostels running out of seats</p>
+                            </div>
+                        </div>
+                        <div class="chart-container" style="overflow-y: auto;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Hostel</th>
+                                        <th>Vacancy</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="vacancy-alerts-table">
+                                    <tr><td colspan="3" style="text-align: center; padding: 40px;">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <script>
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                this.classList.add('active');
+                document.getElementById(this.dataset.tab + '-tab').classList.add('active');
+            });
+        });
+
+        // Load analytics data
+        async function loadAnalytics() {
+            try {
+                const overview = await fetch('/admin/api/overview').then(r => r.json());
+                document.getElementById('total-revenue').textContent = `₹${(overview.revenue.total / 1000).toFixed(1)}K`;
+                document.getElementById('month-revenue').textContent = `₹${(overview.revenue.last_30_days / 1000).toFixed(1)}K`;
+                document.getElementById('avg-booking').textContent = `₹${(overview.revenue.average_booking_value / 100).toFixed(0)}`;
+                
+                const revenueData = await fetch('/admin/api/revenue/daily?days=30').then(r => r.json());
+                renderDailyRevenueChart(revenueData);
+                
+                const cityRevenue = await fetch('/admin/api/revenue/by-city').then(r => r.json());
+                renderCityRevenueChart(cityRevenue);
+                
+                const monthlyRevenue = await fetch('/admin/api/revenue/monthly').then(r => r.json());
+                renderMonthlyRevenueChart(monthlyRevenue);
+                
+                const revenueHostels = await fetch('/admin/api/revenue/by-hostel').then(r => r.json());
+                renderRevenueHostelsTable(revenueHostels);
+                
+                const funnel = await fetch('/admin/api/booking-funnel').then(r => r.json());
+                renderFunnelData(funnel);
+                
+                const cancellations = await fetch('/admin/api/cancellation-reasons').then(r => r.json());
+                renderCancellationChart(cancellations);
+                
+                const engagement = await fetch('/admin/api/students/engagement').then(r => r.json());
+                renderStudentMetrics(engagement);
+                
+                const signups = await fetch('/admin/api/students/signups?days=30').then(r => r.json());
+                renderSignupsChart(signups);
+                
+                const topRated = await fetch('/admin/api/top-hostels/rated').then(r => r.json());
+                renderTopRatedTable(topRated);
+                
+                const vacancyAlerts = await fetch('/admin/api/hostels/low-vacancy').then(r => r.json());
+                renderVacancyAlertsTable(vacancyAlerts);
+                
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+            }
+        }
+
+        function renderDailyRevenueChart(data) {
+            const ctx = document.getElementById('dailyRevenueChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.map(d => new Date(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })),
+                    datasets: [{
+                        label: 'Revenue (₹)',
+                        data: data.map(d => d.revenue),
+                        borderColor: '#4F46E5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { callback: v => '₹' + v.toLocaleString() }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderCityRevenueChart(data) {
+            const ctx = document.getElementById('cityRevenueChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: data.map(d => d.city),
+                    datasets: [{
+                        data: data.map(d => d.total_revenue),
+                        backgroundColor: ['#4F46E5', '#10B981', '#F59E0B', '#3B82F6']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+
+        function renderMonthlyRevenueChart(data) {
+            const ctx = document.getElementById('monthlyRevenueChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(d => d.month),
+                    datasets: [{
+                        label: 'Revenue',
+                        data: data.map(d => d.revenue),
+                        backgroundColor: '#4F46E5'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function renderRevenueHostelsTable(data) {
+            const tbody = document.getElementById('revenue-hostels-table');
+            tbody.innerHTML = data.map(h => `
+                <tr>
+                    <td><span class="badge badge-info">#${h.rank}</span></td>
+                    <td><strong>${h.hostel_name}</strong></td>
+                    <td>${h.city}</td>
+                    <td>${h.booking_count}</td>
+                    <td><strong>₹${h.total_revenue.toLocaleString()}</strong></td>
+                    <td>₹${(h.total_revenue / h.booking_count).toFixed(0)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderFunnelData(data) {
+            document.getElementById('conversion-rate').textContent = data.conversion_rates.overall_completion + '%';
+            document.getElementById('dropoff-rate').textContent = ((data.drop_offs.payment_drop_off / data.funnel.total_bookings * 100).toFixed(1)) + '%';
+            document.getElementById('cancel-rate').textContent = data.drop_offs.cancellation_rate + '%';
+            document.getElementById('complete-rate').textContent = data.conversion_rates.confirmed_to_completed + '%';
+            
+            const ctx = document.getElementById('funnelChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Total', 'Paid', 'Confirmed', 'Completed'],
+                    datasets: [{
+                        data: [data.funnel.total_bookings, data.funnel.paid, data.funnel.confirmed, data.funnel.completed],
+                        backgroundColor: ['#4F46E5', '#10B981', '#F59E0B', '#3B82F6']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    indexAxis: 'y'
+                }
+            });
+        }
+
+        function renderCancellationChart(data) {
+            const ctx = document.getElementById('cancellationChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: data.map(d => d.reason || 'Not specified'),
+                    datasets: [{
+                        data: data.map(d => d.count),
+                        backgroundColor: ['#EF4444', '#F59E0B', '#3B82F6', '#10B981']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'right' } }
+                }
+            });
+        }
+
+        function renderStudentMetrics(data) {
+            document.getElementById('active-7d').textContent = data.active_7_days;
+            document.getElementById('engagement-rate').textContent = data.engagement_rate_7d + '%';
+            document.getElementById('booking-conversion').textContent = data.booking_conversion + '%';
+            document.getElementById('dormant-students').textContent = data.total_active_students - data.active_30_days;
+        }
+
+        function renderSignupsChart(data) {
+            const ctx = document.getElementById('signupsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(d => new Date(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })),
+                    datasets: [{
+                        label: 'New Signups',
+                        data: data.map(d => d.signups),
+                        backgroundColor: '#10B981'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function renderTopRatedTable(data) {
+            const tbody = document.getElementById('top-rated-table');
+            tbody.innerHTML = data.map(h => `
+                <tr>
+                    <td><span class="badge badge-warning">#${h.rank}</span></td>
+                    <td><strong>${h.hostel_name}</strong></td>
+                    <td>
+                        <i class="fas fa-star" style="color: #F59E0B;"></i>
+                        ${h.rating_avg}
+                    </td>
+                    <td>${h.rating_count}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderVacancyAlertsTable(data) {
+            const tbody = document.getElementById('vacancy-alerts-table');
+            tbody.innerHTML = data.map(h => `
+                <tr>
+                    <td><strong>${h.hostel_name}</strong><br><small>${h.city}</small></td>
+                    <td>${h.vacancy}/${h.total_capacity}</td>
+                    <td><span class="badge ${h.status === 'critical' ? 'badge-danger' : 'badge-warning'}">${h.vacancy_percent}%</span></td>
+                </tr>
+            `).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', loadAnalytics);
+        document.getElementById('global-search').addEventListener('input', async (e) => {
+            const query = e.target.value;
+            if (query.length < 2) return;
+            
+            try {
+                const results = await fetch(`/admin/api/search?q=${encodeURIComponent(query)}`).then(r => r.json());
+                console.log('Search results:', results);
+                // Create search results dropdown
+                const searchContainer = document.querySelector('.search-bar');
+                let suggestionBox = document.getElementById('search-suggestions');
+                // suggestionBox.style.display = 'none';
+                if (!suggestionBox) {
+                    suggestionBox = document.createElement('div');
+                    suggestionBox.id = 'search-suggestions';
+                    suggestionBox.style.cssText = `
+                        position: absolute;
+                        top: 100%;
+                        left: 0;
+                        right: 0;
+                        background: white;
+                        border: 1px solid var(--border);
+                        border-top: none;
+                        border-radius: 0 0 8px 8px;
+                        max-height: 400px;
+                        overflow-y: auto;
+                        z-index: 1001;
+                        display: none;
+                    `;
+                    searchContainer.style.position = 'relative';
+                    searchContainer.appendChild(suggestionBox);
+                }
+
+                if (results.hostels.length || results.students.length || results.bookings.length) {
+                    let html = '';
+                    
+                    if (results.hostels.length) {
+                        html += '<div style="padding: 12px 16px; border-bottom: 1px solid var(--border);"><span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-secondary);">Hostels</span></div>';
+                        results.hostels.forEach(hostel => {
+                            html += `
+                                <div style="padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: all 0.2s;" 
+                                     onmouseover="this.style.background='var(--light)'" 
+                                     onmouseout="this.style.background='white'"
+                                     onclick="window.location.href='/admin/hostels/${hostel.id}/view'">
+                                    <div style="font-weight: 500; color: var(--text-primary);">${hostel.name}</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">${hostel.locality}, ${hostel.city}</div>
+                                </div>
+                            `;
+                        });
+                    }
+                    
+                    if (results.students.length) {
+                        html += '<div style="padding: 12px 16px; border-bottom: 1px solid var(--border);"><span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-secondary);">Students</span></div>';
+                        results.students.forEach(student => {
+                            html += `
+                                <div style="padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: all 0.2s;" 
+                                     onmouseover="this.style.background='var(--light)'" 
+                                     onmouseout="this.style.background='white'"
+                                     onclick="window.location.href='/admin/students?id=${student.id}'">
+                                    <div style="font-weight: 500; color: var(--text-primary);">${student.name}</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">${student.email} • ${student.city}</div>
+                                </div>
+                            `;
+                        });
+                    }
+                    
+                    if (results.bookings.length) {
+                        html += '<div style="padding: 12px 16px; border-bottom: 1px solid var(--border);"><span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-secondary);">Bookings</span></div>';
+                        results.bookings.forEach(booking => {
+                            html += `
+                                <div style="padding: 12px 16px; cursor: pointer; transition: all 0.2s;" 
+                                     onmouseover="this.style.background='var(--light)'" 
+                                     onmouseout="this.style.background='white'"
+                                     onclick="window.location.href='/admin/bookings?id=${booking.id}'">
+                                    <div style="font-weight: 500; color: var(--text-primary);">Booking #${booking.id}</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">${booking.hostel_name}</div>
+                                </div>
+                            `;
+                        });
+                    }
+                    
+                    suggestionBox.innerHTML = html;
+                    suggestionBox.style.display = 'block';
+                } else {
+                    suggestionBox.innerHTML = '<div style="padding: 16px; text-align: center; color: var(--text-secondary); font-size: 14px;">No results found</div>';
+                    suggestionBox.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Search error:', error);
+            }
+        });
+        function toggleUserMenu() {
+            // show user logout menu
+            user_menu = document.getElementById('user-menu-dropdown');
+            if (!user_menu){
+                user_menu = document.createElement('div');
+                user_menu.id = 'user-menu-dropdown';
+                user_menu.style.cssText = `
+                    position: absolute;
+                    top: 60px;
+                    right: 20px;
+                    background: white;
+                    border: 1px solid var(--border);
+                    border-radius: 8px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+                    z-index: 1002;
+                    width: 200px;
+                `;
+                user_menu.innerHTML = `
+                    <div style="padding: 12px 16px; border-bottom: 1px solid var(--border);">
+                        <div style="font-weight: 600; color: var(--text-primary);">Admin</div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">Super Admin</div>
+                    </div>
+                    <div style="padding: 12px 0;">
+                        <div style="padding: 8px 16px; cursor: pointer; transition: all 0.2s;" 
+                             onmouseover="this.style.background='var(--light)'" 
+                             onmouseout="this.style.background='white'"
+                             onclick="window.location.href='/admin/settings'">
+                            <i class="fas fa-cog" style="margin-right: 8px;"></i> Settings
+                        </div>
+                        <div style="padding: 8px 16px; cursor: pointer; transition: all 0.2s;" 
+                             onmouseover="this.style.background='var(--light)'" 
+                             onmouseout="this.style.background='white'"
+                             onclick="window.location.href='/admin/logout'">
+                            <i class="fas fa-sign-out-alt" style="margin-right: 8px;"></i> Logout
+                        </div>
+                    </div>`;
+                document.body.appendChild(user_menu);
+            }
+            if (user_menu.style.display === 'block') {
+                user_menu.style.display = 'none';
+            } else {
+                user_menu.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hostels Management - Hostelo Hub Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    </head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-building"></i>
+                <span>Hostelo Hub</span>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <div class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <a href="/admin/dashboard" class="nav-item">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/admin/analytics" class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Analytics</span>
+                </a>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">Management</div>
+                <a href="/admin/hostels" class="nav-item active">
+                    <i class="fas fa-hotel"></i>
+                    <span>Hostels</span>
+                </a>
+                <a href="/admin/bookings" class="nav-item">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Bookings</span>
+                </a>
+                <a href="/admin/students" class="nav-item">
+                    <i class="fas fa-users"></i>
+                    <span>Students</span>
+                </a>
+                <a href="/admin/reviews" class="nav-item">
+                    <i class="fas fa-star"></i>
+                    <span>Reviews</span>
+                </a>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">Configuration</div>
+                <a href="/admin/settings" class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Hostels Management</h1>
+                    <p class="page-subtitle">Manage and monitor all hostels on your platform</p>
+                </div>
+                <button class="btn btn-primary" onclick="window.location.href='/admin/hostels/add'">
+                    <i class="fas fa-plus"></i>
+                    Add Hostel
+                </button>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-label">Total Hostels</div>
+                    <div class="stat-value" id="total-hostels">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Active Hostels</div>
+                    <div class="stat-value" id="active-hostels">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Featured</div>
+                    <div class="stat-value" id="featured-hostels">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Verified</div>
+                    <div class="stat-value" id="verified-hostels">0</div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters-container">
+                <div class="filter-group">
+                    <label class="filter-label">Search</label>
+                    <input type="text" class="filter-input" placeholder="Hostel name..." id="filter-search">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">City</label>
+                    <select class="filter-select" id="filter-city">
+                        <option value="">All Cities</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Type</label>
+                    <select class="filter-select" id="filter-type">
+                        <option value="">All Types</option>
+                        <option value="boys">Boys</option>
+                        <option value="girls">Girls</option>
+                        <option value="unisex">Unisex</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Status</label>
+                    <select class="filter-select" id="filter-status">
+                        <option value="">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Verified</label>
+                    <select class="filter-select" id="filter-verified">
+                        <option value="">All</option>
+                        <option value="true">Verified</option>
+                        <option value="false">Unverified</option>
+                    </select>
+                </div>
+                <button class="btn btn-outline" onclick="resetFilters()">
+                    <i class="fas fa-redo"></i>
+                    Reset
+                </button>
+                <button class="btn btn-outline" onclick="exportHostels()">
+                    <i class="fas fa-download"></i>
+                    Export
+                </button>
+            </div>
+
+            <!-- Table -->
+            <div class="table-card">
+                <div class="table-header">
+                    <h3 class="table-title">All Hostels</h3>
+                    <div style="color: var(--text-secondary); font-size: 14px;">
+                        Showing <span id="showing-count">0</span> of <span id="table-total">0</span>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Hostel Name</th>
+                            <th>City / Locality</th>
+                            <th>Type</th>
+                            <th>Capacity</th>
+                            <th>Rent</th>
+                            <th>Rating</th>
+                            <th>Status</th>
+                            <th>Verified</th>
+                            <th>Featured</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="hostels-body">
+                        <tr>
+                            <td colspan="10" class="empty-state">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <p>Loading hostels...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="pagination" id="pagination"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentPage = 1;
+        let totalPages = 1;
+        let allCities = [];
+
+        // Load initial data
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCities();
+            loadStats();
+            loadHostels();
+            setupFilters();
+        });
+
+        async function loadCities() {
+            try {
+                const response = await fetch('/admin/api/cities');
+                const cities = await response.json();
+                allCities = cities;
+                
+                const select = document.getElementById('filter-city');
+                select.innerHTML = '<option value="">All Cities</option>' + 
+                    cities.map(city => `<option value="${city.city}">${city.city}</option>`).join('');
+            } catch (error) {
+                console.error('Error loading cities:', error);
+            }
+        }
+
+        async function loadStats() {
+            try {
+                const overview = await fetch('/admin/api/overview').then(r => r.json());
+                document.getElementById('total-hostels').textContent = overview.hostels.total;
+                document.getElementById('active-hostels').textContent = overview.hostels.active;
+                document.getElementById('featured-hostels').textContent = overview.hostels.featured;
+                document.getElementById('verified-hostels').textContent = overview.hostels.verified;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        function setupFilters() {
+            ['filter-search', 'filter-city', 'filter-type', 'filter-status', 'filter-verified'].forEach(id => {
+                document.getElementById(id).addEventListener('change', () => {
+                    currentPage = 1;
+                    loadHostels();
+                });
+            });
+            
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                document.getElementById('filter-search').value = e.target.value;
+                currentPage = 1;
+                loadHostels();
+            });
+        }
+
+        async function loadHostels() {
+            try {
+                const params = new URLSearchParams({
+                    page: currentPage,
+                    per_page: 20,
+                    sort_by: 'registered_at',
+                    order: 'desc'
+                });
+
+                const city = document.getElementById('filter-city').value;
+                const status = document.getElementById('filter-status').value;
+                
+                if (city) params.append('city', city);
+                if (status === 'active') params.append('active_only', 'true');
+
+                const response = await fetch(`/admin/api/hostels?${params}`);
+                const data = await response.json();
+
+                // Apply client-side filters for type and verified
+                let filteredHostels = data.hostels;
+                
+                const type = document.getElementById('filter-type').value;
+                const verified = document.getElementById('filter-verified').value;
+                const search = document.getElementById('filter-search').value.toLowerCase();
+
+                if (type) {
+                    filteredHostels = filteredHostels.filter(h => h.hostel_type === type);
+                }
+                if (verified) {
+                    filteredHostels = filteredHostels.filter(h => h.is_verified === (verified === 'true'));
+                }
+                if (search) {
+                    filteredHostels = filteredHostels.filter(h => 
+                        h.name.toLowerCase().includes(search) ||
+                        (h.city && h.city.toLowerCase().includes(search)) ||
+                        (h.locality && h.locality.toLowerCase().includes(search))
+                    );
+                }
+
+                renderHostels(filteredHostels);
+                document.getElementById('showing-count').textContent = filteredHostels.length;
+                document.getElementById('table-total').textContent = data.total;
+                renderPagination(data.pages, data.current_page);
+                
+                totalPages = data.pages;
+            } catch (error) {
+                console.error('Error loading hostels:', error);
+                showToast('Error loading hostels', 'error');
+            }
+        }
+
+        function renderHostels(hostels) {
+            const tbody = document.getElementById('hostels-body');
+            
+            if (!hostels || hostels.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="10" class="empty-state">
+                            <i class="fas fa-building"></i>
+                            <div style="font-weight: 600; margin: 12px 0;">No hostels found</div>
+                            <p>Try adjusting your filters or add a new hostel</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = hostels.map(h => `
+                <tr>
+                    <td><strong>${h.name}</strong></td>
+                    <td>
+                        <div>${h.city || 'N/A'}</div>
+                        <small style="color: var(--text-secondary);">${h.locality || 'N/A'}</small>
+                    </td>
+                    <td><span class="badge badge-info">${h.hostel_type || 'N/A'}</span></td>
+                    <td>${h.vacancy || 0}/${h.total_capacity || 0}</td>
+                    <td><strong>₹${(h.rent_amount / 100 || 0).toLocaleString()}</strong></td>
+                    <td>
+                        <i class="fas fa-star" style="color: #F59E0B;"></i>
+                        ${h.rating_avg ? h.rating_avg.toFixed(1) : '0.0'} (${h.rating_count || 0})
+                    </td>
+                    <td>
+                        <span class="badge ${h.is_active ? 'badge-success' : 'badge-danger'}">
+                            ${h.is_active ? 'Active' : 'Inactive'}
+                        </span>
+                    </td>
+                    <td>
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${h.is_verified ? 'checked' : ''} 
+                                   onchange="toggleVerified(${h.id}, this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </td>
+                    <td>
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${h.is_featured ? 'checked' : ''} 
+                                   onchange="toggleFeatured(${h.id}, this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn btn-sm" onclick="viewHostel(${h.id})" title="View">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm" onclick="editHostel(${h.id})" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm" onclick="deactivateHostel(${h.id})" title="Deactivate">
+                                <i class="fas fa-ban"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderPagination(pages, current) {
+            const pagination = document.getElementById('pagination');
+            if (pages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            if (current > 1) {
+                html += `<button onclick="goToPage(${current - 1})"><i class="fas fa-chevron-left"></i></button>`;
+            }
+
+            for (let i = Math.max(1, current - 2); i <= Math.min(pages, current + 2); i++) {
+                html += `<button class="${i === current ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+            }
+
+            if (current < pages) {
+                html += `<button onclick="goToPage(${current + 1})"><i class="fas fa-chevron-right"></i></button>`;
+            }
+
+            pagination.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            loadHostels();
+            window.scrollTo(0, 0);
+        }
+
+        async function toggleVerified(hostelId, value) {
+            try {
+                const response = await fetch(`/admin/api/hostels/${hostelId}/toggle-verified`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ value })
+                });
+
+                if (response.ok) {
+                    showToast(`Hostel ${value ? 'verified' : 'unverified'}`, 'success');
+                    loadStats();
+                } else {
+                    throw new Error('Failed');
+                }
+            } catch (error) {
+                showToast('Error updating hostel', 'error');
+                loadHostels();
+            }
+        }
+
+        async function toggleFeatured(hostelId, value) {
+            try {
+                const response = await fetch(`/admin/api/hostels/${hostelId}/toggle-featured`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ value })
+                });
+
+                if (response.ok) {
+                    showToast(`Hostel ${value ? 'featured' : 'unfeatured'}`, 'success');
+                    loadStats();
+                } else {
+                    throw new Error('Failed');
+                }
+            } catch (error) {
+                showToast('Error updating hostel', 'error');
+                loadHostels();
+            }
+        }
+
+        async function deactivateHostel(hostelId) {
+            if (!confirm('Deactivate this hostel? It will not be visible to students.')) return;
+            
+            try {
+                const response = await fetch(`/admin/api/hostels/${hostelId}/deactivate`, {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    showToast('Hostel deactivated', 'success');
+                    loadHostels();
+                    loadStats();
+                } else {
+                    throw new Error('Failed');
+                }
+            } catch (error) {
+                showToast('Error deactivating hostel', 'error');
+            }
+        }
+
+        function viewHostel(id) {
+            window.location.href = `/admin/hostels/${id}/view`;
+        }
+
+        function editHostel(id) {
+            window.location.href = `/admin/hostels/${id}/edit`;
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-city').value = '';
+            document.getElementById('filter-type').value = '';
+            document.getElementById('filter-status').value = '';
+            document.getElementById('filter-verified').value = '';
+            document.getElementById('search-input').value = '';
+            currentPage = 1;
+            loadHostels();
+        }
+
+
+        async function exportHostels() {
+            try {
+                window.location.href = '/admin/export/hostels';
+                showToast('Export started', 'success');
+            } catch (error) {
+                console.error('Error exporting:', error);
+                showToast('Error exporting hostels', 'error');
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-city').value = '';
+            document.getElementById('filter-status').value = '';
+            document.getElementById('filter-verified').value = '';
+            document.getElementById('filter-featured').value = '';
+            currentPage = 1;
+            loadHostels();
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideInUp 0.3s reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Close modals when clicking outside
+        window.onclick = (event) => {
+            const modal = document.getElementById('hostelModal');
+            const actionModal = document.getElementById('actionModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+            if (event.target == actionModal) {
+                actionModal.style.display = 'none';
+            }
+        };
+    </script>
+</body>
+</html>

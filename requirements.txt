@@ -1,0 +1,15 @@
+flask
+gunicorn
+dotenv
+extentions
+faker
+flask
+flask_cors
+flask_jwt_extended
+flask_sqlalchemy
+models
+razorpay
+routes
+services
+sqlalchemy
+werkzeu

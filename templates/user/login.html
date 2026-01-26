@@ -1,0 +1,1221 @@
+<!-- filepath: c:\Users\Kshitij Pratap Singh\Desktop\HosteloHub\backend\templates\user\login.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+        }
+
+        .login-container {
+            display: grid;
+            margin-top: 5%;
+            grid-template-columns: 1fr 1fr;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 90%;
+            height: 600px;
+            max-height: 700px;
+            overflow: hidden;
+        }
+
+        /* LEFT SECTION - BRANDING */
+        .login-left {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-branding {
+            width: 100%;
+        }
+
+        .branding-content {
+            text-align: center;
+        }
+
+        .logo-large {
+            margin-bottom: 30px;
+        }
+
+        .logo-large img {
+            width: 100px;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .brand-title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+
+        .brand-title .blue {
+            color: #667eea;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .brand-title .white {
+            color: #ffffff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .brand-title .orange {
+            color: #ff8c42;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .brand-tagline {
+            font-size: 18px;
+            margin-bottom: 40px;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .benefits-list {
+            margin-bottom: 50px;
+            text-align: left;
+        }
+
+        .benefit-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            animation: slideInLeft 0.5s ease-out;
+        }
+
+        .benefit-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .benefit-text h4 {
+            font-size: 16px;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .benefit-text p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .testimonial {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .star-rating {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .star-rating i {
+            color: #ffc107;
+            margin-right: 5px;
+        }
+
+        .testimonial-text {
+            font-size: 16px;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .testimonial-author {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* RIGHT SECTION - LOGIN FORM */
+        .login-right {
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .login-card {
+            width: 100%;
+            height:90%;
+        }
+
+        .close-btn {
+            display: none;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #667eea;
+            z-index: 10;
+        }
+
+        .close-btn:hover {
+            transform: scale(1.2);
+        }
+
+        /* FORM SECTIONS */
+        .form-section {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .form-header {
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #667eea;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+
+        .back-btn:hover {
+            transform: translateX(-5px);
+        }
+
+        .form-header h2 {
+            font-size: 32px;
+            color: #333;
+            margin: 0;
+        }
+
+        .form-header p {
+            color: #999;
+            margin: 5px 0 0 0;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .form-label i {
+            color: #667eea;
+            font-size: 18px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .input-group:focus-within {
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .country-code {
+            padding: 12px 15px;
+            font-weight: 600;
+            color: #667eea;
+            border-right: 2px solid #e9ecef;
+            background: #f8f9fa;
+            white-space: nowrap;
+        }
+
+        .form-input,
+        .otp-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 12px 15px;
+            font-size: 16px;
+            color: #333;
+            outline: none;
+        }
+
+        .form-input::placeholder,
+        .otp-input::placeholder {
+            color: #999;
+        }
+
+        .otp-input-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .otp-input {
+            flex: none;
+            width: 100%;
+            text-align: center;
+            font-size: 32px;
+            letter-spacing: 10px;
+            font-weight: 600;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 12px;
+            transition: all 0.3s;
+        }
+
+        .otp-input:focus {
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-help {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #667eea;
+            margin-top: 8px;
+        }
+
+        .form-help i {
+            font-size: 14px;
+        }
+
+        .form-error {
+            display: none;
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .checkbox-label {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+            cursor: pointer;
+        }
+
+        .checkbox-label a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .checkbox-label a:hover {
+            text-decoration: underline;
+        }
+
+        /* BUTTONS */
+        .btn-primary,
+        .btn-secondary {
+            width: 100%;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .btn-loader {
+            font-size: 18px;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 30px 0;
+            position: relative;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e9ecef;
+            z-index: -1;
+        }
+
+        .divider span {
+            background: white;
+            padding: 0 10px;
+        }
+
+        .alternate-login {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* OTP TIMER */
+        .otp-timer {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #999;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .resend-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 0;
+        }
+
+        .resend-btn:hover {
+            color: #764ba2;
+        }
+
+        /* SUCCESS SECTION */
+        .success-content {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .success-icon {
+            font-size: 80px;
+            color: #28a745;
+            margin-bottom: 20px;
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0);
+            }
+            to {
+                transform: scale(1);
+            }
+        }
+
+        .success-content h2 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .success-content p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .success-loader {
+            font-size: 32px;
+            color: #667eea;
+        }
+
+        /* LOGIN FOOTER */
+        .login-footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .login-footer a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* TOAST NOTIFICATION */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #333;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            transform: translateX(400px);
+            transition: transform 0.3s ease-out;
+            z-index: 1000;
+            max-width: 400px;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast-success {
+            background: #28a745;
+        }
+
+        .toast-error {
+            background: #dc3545;
+        }
+
+        .toast-info {
+            background: #667eea;
+        }
+
+        .toast-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 1024px) {
+            .login-left {
+                padding: 40px 30px;
+            }
+
+            .login-right {
+                padding: 20px 30px;
+            }
+
+            .brand-title {
+                font-size: 36px;
+            }
+
+            .form-header h2 {
+                font-size: 24px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                grid-template-columns: 1fr;
+                min-height: auto;
+            }
+
+            .login-left {
+                display: none;
+            }
+
+            .login-right {
+                padding: 20px 20px;
+            }
+
+            .close-btn {
+                display: block;
+            }
+
+            .form-header h2 {
+                font-size: 24px;
+            }
+
+            .brand-title {
+                font-size: 32px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                background: white;
+            }
+
+            .login-container {
+                border-radius: 0;
+                width: 100%;
+                box-shadow: none;
+            }
+
+            .login-right {
+                padding: 15px 20px 80px;
+                min-height: 100vh;
+                justify-content: flex-start;
+            }
+
+            .form-header h2 {
+                font-size: 20px;
+            }
+
+            .btn-primary,
+            .btn-secondary {
+                padding: 14px 16px;
+            }
+
+            .toast {
+                bottom: 10px;
+                right: 10px;
+                left: 10px;
+                max-width: none;
+            }
+
+            .login-footer {
+                margin-top: 20px;
+                position: fixed;
+                bottom: 20px;
+                left: 20px;
+                right: 20px;
+            }
+        }
+
+        .mobile-only {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-only {
+                display: block;
+            }
+        }
+    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Hostelo Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="container navbar-content">
+            <div class="logo" onclick="window.location.href='/'">
+                <div class="logo-icon">
+                    <i class="fas fa-building"></i>
+                </div>
+                <span><span class="blue">Hostelo</span><span class="orange">Hub</span><sup>™</sup></span>
+            </div>
+            
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="nav-links" id="navLinks">
+                <a href="/terms">Terms & Services</a>
+                <a href="/privacy">Privacy Policy</a>
+                <a href="/about">About</a>
+                <button class="cta-btn" onclick="window.location.href='/'">Home</button>
+            </div>
+        </div>
+    </nav>
+    <div class="login-container">
+        <!-- Left Section - Branding -->
+        <div class="login-left" loading="lazy">
+            <div class="login-branding">
+                <div class="branding-content">
+                    <div class="logo-large">
+                        <img src="{{ url_for('static', filename='assets/logo_orange_min.png') }}" alt="Hostelo Hub Logo" loading="lazy">
+                    </div>
+                    <h1 class="brand-title">
+                        <span class="white">Hostelo</span><span class="orange">Hub</span>
+                    </h1>
+                    <p class="brand-tagline">Find Your Perfect Hostel</p>
+                    
+                    <!-- <div class="benefits-list">
+                        <div class="benefit-item">
+                            <div class="benefit-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="benefit-text">
+                                <h4>Verified Hostels</h4>
+                                <p>Personally verified by our team</p>
+                            </div>
+                        </div>
+                        <div class="benefit-item">
+                            <div class="benefit-icon">
+                                <i class="fas fa-headset"></i>
+                            </div>
+                            <div class="benefit-text">
+                                <h4>24/7 Support</h4>
+                                <p>Always here to help you</p>
+                            </div>
+                        </div>
+                    </div> -->
+
+                    <div class="testimonial">
+                        <div class="testimonial-content">
+                            <div class="star-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <p class="testimonial-text">"Found my perfect hostel in just 10 minutes. Great platform!"</p>
+                            <p class="testimonial-author">— Priya Sharma, Delhi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Section - Login Form -->
+        <div class="login-right">
+            <div class="login-card">
+                <!-- Close Button for Mobile -->
+                <button class="close-btn mobile-only" id="closeBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+
+                <!-- Form Sections -->
+                <div id="phoneSection" class="form-section active">
+                    <div class="form-header">
+                        <h2>Welcome Back</h2>
+                        <p>Sign in to your account</p>
+                    </div>
+
+                    <form id="phoneForm" class="login-form">
+                        <div class="form-group">
+                            <label for="phone" class="form-label">
+                                <i class="fas fa-phone"></i>
+                                Mobile Number
+                            </label>
+                            <div class="input-group">
+                                <span class="country-code">+91</span>
+                                <input 
+                                    type="tel" 
+                                    id="phone" 
+                                    name="phone" 
+                                    class="form-input"
+                                    placeholder="Enter 10-digit number"
+                                    maxlength="10"
+                                    pattern="[0-9]{10}"
+                                    required
+                                    autocomplete="tel"
+                                />
+                            </div>
+                            <div class="form-help">
+                                <i class="fas fa-info-circle"></i>
+                                We'll send an OTP to verify your number
+                            </div>
+                            <div id="phoneError" class="form-error"></div>
+                        </div>
+
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="terms" name="terms" required>
+                            <label for="terms" class="checkbox-label">
+                                I agree to the <a href="/terms" target="_blank">Terms & Conditions</a> and <a href="/privacy" target="_blank">Privacy Policy</a>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn-primary" id="sendOtpBtn">
+                            <span class="btn-text">Send OTP</span>
+                            <span class="btn-loader" style="display: none;">
+                                <i class="fas fa-spinner fa-spin"></i>
+                            </span>
+                        </button>
+                    </form>
+
+                    <div class="divider">
+                        <span>or</span>
+                    </div>
+
+                    <div class="alternate-login">
+                        <p>Don't have an account? You'll create one after verifying your number</p>
+                    </div>
+                </div>
+
+                <!-- OTP Verification Section -->
+                <div id="otpSection" class="form-section">
+                    <div class="form-header">
+                        <button class="back-btn" id="backBtn">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <div>
+                            <h2>Verify OTP</h2>
+                            <p id="otpSubtitle">Enter the code sent to <span id="displayPhone"></span></p>
+                        </div>
+                    </div>
+
+                    <form id="otpForm" class="login-form">
+                        <div class="form-group">
+                            <label for="otp" class="form-label">
+                                <i class="fas fa-shield-alt"></i>
+                                One-Time Password
+                            </label>
+                            <div class="otp-input-group">
+                                <input 
+                                    type="text" 
+                                    id="otp" 
+                                    name="otp" 
+                                    class="otp-input"
+                                    placeholder="000000"
+                                    maxlength="6"
+                                    pattern="[0-9]{6}"
+                                    required
+                                    autocomplete="one-time-code"
+                                    inputmode="numeric"
+                                />
+                            </div>
+                            <div id="otpError" class="form-error"></div>
+                        </div>
+
+                        <div class="otp-timer">
+                            <span>Resend OTP in <span id="timerCount">60</span>s</span>
+                            <button type="button" id="resendBtn" class="resend-btn" style="display: none;">
+                                Resend OTP
+                            </button>
+                        </div>
+
+                        <button type="submit" class="btn-primary" id="verifyOtpBtn">
+                            <span class="btn-text">Verify & Login</span>
+                            <span class="btn-loader" style="display: none;">
+                                <i class="fas fa-spinner fa-spin"></i>
+                            </span>
+                        </button>
+
+                        <button type="button" class="btn-secondary" id="changePhoneBtn">
+                            <i class="fas fa-edit"></i>
+                            Change Phone Number
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Success Section -->
+                <div id="successSection" class="form-section">
+                    <div class="success-content">
+                        <div class="success-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h2>Login Successful!</h2>
+                        <p id="successMessage">Redirecting you to dashboard...</p>
+                        <div class="success-loader">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Links -->
+            <div class="login-footer">
+                <p>Need help? <a href="/contact">Contact our support team</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="alert">
+        <div class="toast-content">
+            <i class="fas fa-info-circle"></i>
+            <span id="toastMessage"></span>
+        </div>
+        <button class="toast-close" onclick="closeToast()">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <script>
+        // ============================================================================
+        // STATE MANAGEMENT
+        // ============================================================================
+        let loginState = {
+            phone: '',
+            otp: '',
+            isLoading: false,
+            timerInterval: null,
+            timerCount: 60
+        };
+
+        // ============================================================================
+        // DOM ELEMENTS
+        // ============================================================================
+        const phoneForm = document.getElementById('phoneForm');
+        const otpForm = document.getElementById('otpForm');
+        const phoneInput = document.getElementById('phone');
+        const otpInput = document.getElementById('otp');
+        const sendOtpBtn = document.getElementById('sendOtpBtn');
+        const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+        const backBtn = document.getElementById('backBtn');
+        const changePhoneBtn = document.getElementById('changePhoneBtn');
+        const resendBtn = document.getElementById('resendBtn');
+        const phoneSection = document.getElementById('phoneSection');
+        const otpSection = document.getElementById('otpSection');
+        const successSection = document.getElementById('successSection');
+
+        // ============================================================================
+        // EVENT LISTENERS
+        // ============================================================================
+
+        // Phone number formatting
+        phoneInput.addEventListener('input', (e) => {
+            e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
+            clearError('phoneError');
+        });
+
+        // OTP input - numeric only
+        otpInput.addEventListener('input', (e) => {
+            e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 6);
+            clearError('otpError');
+        });
+
+        // Auto-submit OTP when 6 digits entered
+        otpInput.addEventListener('input', () => {
+            if (otpInput.value.length === 6) {
+                verifyOtp();
+            }
+        });
+
+        // Form submissions
+        phoneForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            sendOtp();
+        });
+
+        otpForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            verifyOtp();
+        });
+
+        // Navigation buttons
+        backBtn.addEventListener('click', goBackToPhone);
+        changePhoneBtn.addEventListener('click', goBackToPhone);
+        resendBtn.addEventListener('click', sendOtp);
+
+        // ============================================================================
+        // MAIN FUNCTIONS
+        // ============================================================================
+
+        async function sendOtp() {
+            if (loginState.isLoading) return;
+
+            const phone = phoneInput.value.trim();
+
+            // Validation
+            if (!phone || phone.length !== 10) {
+                showError('phoneError', 'Please enter a valid 10-digit number');
+                return;
+            }
+
+            if (!document.getElementById('terms').checked) {
+                showError('phoneError', 'Please accept terms and conditions');
+                return;
+            }
+
+            loginState.phone = phone;
+            loginState.isLoading = true;
+            setButtonLoading(sendOtpBtn, true);
+
+            try {
+                const response = await fetch('/api/auth/send-otp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ phone })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('OTP sent successfully!', 'success');
+                    moveToOtpSection();
+                    startTimer();
+                } else {
+                    showError('phoneError', data.error || 'Failed to send OTP');
+                }
+            } catch (error) {
+                console.error('Error sending OTP:', error);
+                showError('phoneError', 'Network error. Please try again.');
+            } finally {
+                loginState.isLoading = false;
+                setButtonLoading(sendOtpBtn, false);
+            }
+        }
+
+        async function verifyOtp() {
+            if (loginState.isLoading) return;
+
+            const otp = otpInput.value.trim();
+
+            // Validation
+            if (!otp || otp.length !== 6) {
+                showError('otpError', 'Please enter a valid 6-digit OTP');
+                return;
+            }
+
+            loginState.otp = otp;
+            loginState.isLoading = true;
+            setButtonLoading(verifyOtpBtn, true);
+
+            try {
+                const response = await fetch('/api/auth/verify-otp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        phone: loginState.phone,
+                        otp: loginState.otp
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showSuccess(data);
+                    setTimeout(() => {
+                        window.location.href = data.redirect || '/';
+                    }, 2000);
+                } else {
+                    showError('otpError', data.error || 'Invalid OTP. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error verifying OTP:', error);
+                showError('otpError', 'Network error. Please try again.');
+            } finally {
+                loginState.isLoading = false;
+                setButtonLoading(verifyOtpBtn, false);
+            }
+        }
+
+        // ============================================================================
+        // HELPER FUNCTIONS
+        // ============================================================================
+
+        function moveToOtpSection() {
+            phoneSection.classList.remove('active');
+            otpSection.classList.add('active');
+            document.getElementById('displayPhone').textContent = `+91 ${loginState.phone}`;
+            otpInput.focus();
+        }
+
+        function goBackToPhone() {
+            clearError('otpError');
+            otpSection.classList.remove('active');
+            phoneSection.classList.add('active');
+            otpInput.value = '';
+            clearTimer();
+            phoneInput.focus();
+        }
+
+        function startTimer() {
+            loginState.timerCount = 60;
+            resendBtn.style.display = 'none';
+            
+            loginState.timerInterval = setInterval(() => {
+                loginState.timerCount--;
+                document.getElementById('timerCount').textContent = loginState.timerCount;
+
+                if (loginState.timerCount <= 0) {
+                    clearTimer();
+                    resendBtn.style.display = 'inline-block';
+                }
+            }, 1000);
+        }
+
+        function clearTimer() {
+            if (loginState.timerInterval) {
+                clearInterval(loginState.timerInterval);
+                loginState.timerInterval = null;
+            }
+        }
+
+        function showSuccess(data) {
+            otpSection.classList.remove('active');
+            successSection.classList.add('active');
+            clearTimer();
+            
+            if (data.is_new_user) {
+                document.getElementById('successMessage').textContent = 'Welcome! Redirecting to complete your profile...';
+            } else {
+                document.getElementById('successMessage').textContent = 'Welcome back! Redirecting to dashboard...';
+            }
+        }
+
+        function setButtonLoading(btn, isLoading) {
+            const text = btn.querySelector('.btn-text');
+            const loader = btn.querySelector('.btn-loader');
+
+            if (isLoading) {
+                btn.disabled = true;
+                text.style.display = 'none';
+                loader.style.display = 'inline-block';
+            } else {
+                btn.disabled = false;
+                text.style.display = 'inline';
+                loader.style.display = 'none';
+            }
+        }
+
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.style.display = 'block';
+            showToast(message, 'error');
+        }
+
+        function clearError(elementId) {
+            const element = document.getElementById(elementId);
+            element.textContent = '';
+            element.style.display = 'none';
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastContent = toast.querySelector('.toast-content');
+
+            toastMessage.textContent = message;
+            toast.className = `toast show toast-${type}`;
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 4000);
+        }
+
+        function closeToast() {
+            document.getElementById('toast').classList.remove('show');
+        }
+
+        // ============================================================================
+        // INITIALIZATION
+        // ============================================================================
+
+        window.addEventListener('DOMContentLoaded', () => {
+            phoneInput.focus();
+
+            // Mobile menu close button
+            const closeBtn = document.getElementById('closeBtn');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', () => {
+                    window.history.back();
+                });
+            }
+        });
+    </script>
+</body>
+</html>

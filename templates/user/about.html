@@ -1,0 +1,642 @@
+<!-- filepath: c:\Users\Kshitij Pratap Singh\Desktop\HosteloHub\backend\templates\user\about.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Hostelo Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+    <style>
+        .about-hero {
+            padding: 140px 0 80px;
+            background: linear-gradient(135deg, #E8F5E9 0%, #FFF8E1 100%);
+            text-align: center;
+        }
+
+        .about-hero h1 {
+            font-size: 52px;
+            color: #2E5C8A;
+            margin-bottom: 20px;
+            font-weight: 800;
+        }
+
+        .about-hero p {
+            font-size: 18px;
+            color: #666;
+            max-width: 700px;
+            margin: 0 auto 30px;
+            line-height: 1.7;
+        }
+
+        .about-section {
+            padding: 80px 0;
+        }
+
+        .about-section.light {
+            background: #FAFAFA;
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .about-text h2 {
+            font-size: 42px;
+            color: #2E5C8A;
+            margin-bottom: 25px;
+            font-weight: 800;
+        }
+
+        .about-text p {
+            font-size: 16px;
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .about-image {
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            object-fit: cover;
+            height: 400px;
+        }
+
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .value-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .value-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .value-card i {
+            font-size: 50px;
+            color: #F7931E;
+            margin-bottom: 20px;
+        }
+
+        .value-card h3 {
+            color: #2E5C8A;
+            font-size: 22px;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .value-card p {
+            color: #666;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .team-section {
+            padding: 80px 0;
+            background: white;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .team-card {
+            background: #FAFAFA;
+            border-radius: 15px;
+            overflow: hidden;
+            text-align: center;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .team-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .team-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #2E5C8A, #1E3A5F);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+        }
+
+        .team-info {
+            padding: 30px;
+        }
+
+        .team-info h3 {
+            color: #2E5C8A;
+            font-size: 20px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .team-info p {
+            color: #F7931E;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .team-bio {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .milestone-timeline {
+            position: relative;
+            padding: 40px 0;
+        }
+
+        .milestone {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 50px;
+            align-items: flex-start;
+        }
+
+        .milestone:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .milestone-content {
+            flex: 1;
+        }
+
+        .milestone-year {
+            font-size: 28px;
+            color: #F7931E;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .milestone-title {
+            font-size: 22px;
+            color: #2E5C8A;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .milestone-desc {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .milestone-dot {
+            width: 20px;
+            height: 20px;
+            background: #F7931E;
+            border: 4px solid white;
+            border-radius: 50%;
+            margin-top: 10px;
+            box-shadow: 0 0 0 4px #F7931E;
+        }
+
+        .stats-highlight {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin: 60px 0;
+        }
+
+        .stat-highlight-card {
+            background: linear-gradient(135deg, #2E5C8A, #1E3A5F);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-highlight-card .number {
+            font-size: 48px;
+            font-weight: 800;
+            color: #F7931E;
+            margin-bottom: 10px;
+        }
+
+        .stat-highlight-card .label {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 968px) {
+            .about-content {
+                grid-template-columns: 1fr;
+            }
+
+            .milestone {
+                flex-direction: column !important;
+            }
+
+            .about-hero h1 {
+                font-size: 36px;
+            }
+
+            .about-text h2 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="container navbar-content">
+            <div class="logo" onclick="window.location.href='/'">
+                <div class="logo-icon">
+                    <i class="fas fa-building"></i>
+                </div>
+                <span><span class="blue">Hostelo</span><span class="orange">Hub</span><sup>™</sup></span>
+            </div>
+            
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="nav-links" id="navLinks">
+                <a href="/#localities">Localities</a>
+                <a href="/#featured">Featured Hostels</a>
+                <a href="/#features">Features</a>
+                <a href="/about">About</a>
+                <a href="/#contact">Contact</a>
+                <button class="cta-btn" onclick="window.location.href='/login'">Login/Signup</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- About Hero Section -->
+    <section class="about-hero">
+        <div class="container">
+            <h1>About Hostelo Hub</h1>
+            <p>
+                Transforming student housing in India by connecting verified hostels with students seeking affordable, 
+                safe, and convenient accommodation near their coaching centers and colleges.
+            </p>
+        </div>
+    </section>
+
+    <!-- Our Story Section -->
+    <section class="about-section light">
+        <div class="container">
+            <div class="about-content">
+                <div class="about-text">
+                    <h2>Our Story</h2>
+                    <p>
+                        Hostelo Hub was founded with a simple mission: to make finding the perfect hostel easy, transparent, 
+                        and hassle-free for students across India. We recognized that thousands of students struggle with 
+                        finding verified, affordable accommodation near their coaching institutes and colleges.
+                    </p>
+                    <p>
+                        What started as a small initiative to help students in major coaching cities has grown into a 
+                        comprehensive platform serving thousands of happy students across 4 major cities and 25+ localities.
+                    </p>
+                    <p>
+                        Today, Hostelo Hub is the trusted choice for students and hostel owners alike, bridging the gap 
+                        between quality accommodation and verified learners.
+                    </p>
+                </div>
+                <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=500&h=400&fit=crop" alt="Our Team" class="about-image">
+            </div>
+        </div>
+    </section>
+
+    <!-- Mission & Vision Section -->
+    <section class="about-section">
+        <div class="container">
+            <h2 class="section-title" style="text-align: center; margin-bottom: 50px;">
+                <i class="fas fa-bullseye"></i>
+                Our Mission & Vision
+            </h2>
+            <div class="values-grid">
+                <div class="value-card">
+                    <i class="fas fa-target"></i>
+                    <h3>Our Mission</h3>
+                    <p>
+                        To empower students with verified, affordable hostel options and provide hostel owners with a 
+                        transparent platform to reach genuine customers. We aim to eliminate housing stress for every student.
+                    </p>
+                </div>
+                <div class="value-card">
+                    <i class="fas fa-eye"></i>
+                    <h3>Our Vision</h3>
+                    <p>
+                        To become India's most trusted student housing platform, expanding across all major cities and 
+                        making quality accommodation accessible, transparent, and secure for every student.
+                    </p>
+                </div>
+                <div class="value-card">
+                    <i class="fas fa-heart"></i>
+                    <h3>Our Values</h3>
+                    <p>
+                        Transparency, Trust, and Technology. We believe in honest communication, verified information, 
+                        and innovative solutions that benefit both students and hostel owners.
+                    </p>
+                </div>
+                <div class="value-card">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Safety First</h3>
+                    <p>
+                        Every hostel is personally verified. We prioritize student safety with secure payments, genuine reviews, 
+                        and responsive support available 24/7 to address any concerns.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us Section -->
+    <section class="about-section light">
+        <div class="container">
+            <div class="about-content">
+                <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=500&h=400&fit=crop" alt="Why Choose Us" class="about-image">
+                <div class="about-text">
+                    <h2>Why Choose Hostelo Hub?</h2>
+                    <p>
+                        <strong>100% Verified Hostels:</strong> Every listing is personally verified by our team. No unverified or 
+                        fraudulent properties on our platform.
+                    </p>
+                    <p>
+                        <strong>Locality-Based Search:</strong> Find hostels specifically near your coaching center or college. 
+                        No more long commutes or searching blindly.
+                    </p>
+                    <p>
+                        <strong>Transparent Pricing:</strong> What you see is what you pay. No hidden charges or surprise costs 
+                        when you book with us.
+                    </p>
+                    <p>
+                        <strong>Genuine Reviews:</strong> Read honest reviews from real students who've lived in these hostels. 
+                        Make informed decisions with authentic feedback.
+                    </p>
+                    <p>
+                        <strong>24/7 Support:</strong> Our dedicated support team is always available to help with queries, 
+                        bookings, or any issues that arise.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Statistics Section -->
+    <section class="about-section">
+        <div class="container">
+            <h2 class="section-title" style="text-align: center; margin-bottom: 50px;">
+                <i class="fas fa-chart-line"></i>
+                Our Impact
+            </h2>
+            <div class="stats-highlight">
+                <div class="stat-highlight-card">
+                    <div class="number" id="aboutStatCities">4</div>
+                    <div class="label">Major Cities</div>
+                </div>
+                <div class="stat-highlight-card">
+                    <div class="number" id="aboutStatLocalities">25+</div>
+                    <div class="label">Prime Localities</div>
+                </div>
+                <div class="stat-highlight-card">
+                    <div class="number" id="aboutStatHostels">100+</div>
+                    <div class="label">Verified Hostels</div>
+                </div>
+                <div class="stat-highlight-card">
+                    <div class="number" id="aboutStatStudents">500+</div>
+                    <div class="label">Happy Students</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Journey Timeline -->
+    <section class="about-section light">
+        <div class="container">
+            <h2 class="section-title" style="text-align: center; margin-bottom: 50px;">
+                <i class="fas fa-history"></i>
+                Our Journey
+            </h2>
+            <div class="milestone-timeline">
+                <div class="milestone">
+                    <div class="milestone-content">
+                        <div class="milestone-year">2024</div>
+                        <div class="milestone-title">Platform Launch</div>
+                        <div class="milestone-desc">Hostelo Hub officially launched with listings in 4 major cities and 25+ localities.</div>
+                    </div>
+                    <div class="milestone-dot"></div>
+                </div>
+                <div class="milestone">
+                    <div class="milestone-content">
+                        <div class="milestone-year">2024</div>
+                        <div class="milestone-title">First 100 Hostels</div>
+                        <div class="milestone-desc">Reached milestone of 100+ verified hostels across our platform with thousands of student signups.</div>
+                    </div>
+                    <div class="milestone-dot"></div>
+                </div>
+                <div class="milestone">
+                    <div class="milestone-content">
+                        <div class="milestone-year">2025</div>
+                        <div class="milestone-title">Community Growth</div>
+                        <div class="milestone-desc">Crossed 500+ happy students using Hostelo Hub for their accommodation needs.</div>
+                    </div>
+                    <div class="milestone-dot"></div>
+                </div>
+                <div class="milestone">
+                    <div class="milestone-content">
+                        <div class="milestone-year">2025</div>
+                        <div class="milestone-title">Expansion</div>
+                        <div class="milestone-desc">Continuing to expand to more cities and localities while maintaining our quality standards.</div>
+                    </div>
+                    <div class="milestone-dot"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section class="team-section">
+        <div class="container">
+            <h2 class="section-title" style="text-align: center; margin-bottom: 50px;">
+                <i class="fas fa-users"></i>
+                Our Team
+            </h2>
+            <div class="team-grid">
+                <div class="team-card">
+                    <div class="team-image">👨‍💼</div>
+                    <div class="team-info">
+                        <h3>Founder & CEO</h3>
+                        <p>Leadership</p>
+                        <p class="team-bio">Visionary leader dedicated to transforming student housing with technology and transparency.</p>
+                    </div>
+                </div>
+                <div class="team-card">
+                    <div class="team-image">👩‍💻</div>
+                    <div class="team-info">
+                        <h3>CTO</h3>
+                        <p>Technology</p>
+                        <p class="team-bio">Passionate technologist building scalable solutions for the student housing market.</p>
+                    </div>
+                </div>
+                <div class="team-card">
+                    <div class="team-image">👨‍🤝‍👨</div>
+                    <div class="team-info">
+                        <h3>Operations Head</h3>
+                        <p>Operations</p>
+                        <p class="team-bio">Expert in hostel verification and ensuring quality standards across our platform.</p>
+                    </div>
+                </div>
+                <div class="team-card">
+                    <div class="team-image">👩‍🎓</div>
+                    <div class="team-info">
+                        <h3>Support Lead</h3>
+                        <p>Customer Support</p>
+                        <p class="team-bio">Committed to providing 24/7 support and ensuring student satisfaction.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section id="contact" class="cta-section">
+        <div class="container">
+            <h2>Ready to Find Your Perfect Hostel?</h2>
+            <p>Join thousands of students who found their ideal accommodation with us</p>
+            <div class="cta-buttons">
+                <button class="btn-large" onclick="window.location.href='/'">
+                    <i class="fas fa-search"></i>
+                    Start Your Search Now
+                </button>
+                <button class="btn-outline" onclick="alert('Contact form coming soon!')">
+                    <i class="fas fa-envelope"></i>
+                    Get in Touch
+                </button>
+            </div>
+            <div class="cta-features">
+                <span>✓ Instant Booking</span>
+                <span>✓ Zero Brokerage</span>
+                <span>✓ Verified Hostels</span>
+                <span>✓ 24/7 Support</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="footer-col">
+                <div class="logo">
+                    <div class="logo-icon">🏠</div>
+                    <span class="logo-text">
+                        <span class="blue">Hostelo</span><span class="orange">Hub</span><sup>™</sup>
+                    </span>
+                </div>
+                <p>India's trusted hostel discovery platform for students. Find verified hostels in 25+ localities.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <a href="/">Home</a>
+                <a href="/#localities">Browse Localities</a>
+                <a href="/#featured">Featured Hostels</a>
+                <a href="/about">About Us</a>
+                <a href="/#contact">Contact</a>
+            </div>
+            <div class="footer-col">
+                <h4>Popular Cities</h4>
+                <div id="popularCitiesFooter"></div>
+            </div>
+            <div class="footer-col">
+                <h4>Contact Us</h4>
+                <a href="mailto:info@hostelohub.com"><i class="fas fa-envelope"></i> info@hostelohub.com</a>
+                <a href="tel:+911234567890"><i class="fas fa-phone"></i> +91-1234-567-890</a>
+                <div class="social-links">
+                    <a href="#" class="social-icon"><i class="fab fa-facebook"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 Hostelo Hub™. All rights reserved. | <a href="/privacy">Privacy Policy</a> | <a href="/terms">Terms of Service</a></p>
+        </div>
+    </footer>
+
+    <script>
+        // Menu Toggle
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.getElementById('navLinks');
+        
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('open');
+        });
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Fetch Landing Data for Stats
+        async function fetchAboutData() {
+            try {
+                const response = await fetch('/api/landing');
+                const data = await response.json();
+                
+                const stats = data.data.stats;
+                const localities = data.data.localities;
+
+                // Update stats
+                document.getElementById('aboutStatCities').textContent = stats.total_cities;
+                document.getElementById('aboutStatLocalities').textContent = stats.total_localities + '+';
+                document.getElementById('aboutStatHostels').textContent = stats.total_hostels + '+';
+                document.getElementById('aboutStatStudents').textContent = stats.active_students + '+';
+                
+                // Render popular cities in footer
+                renderPopularCities(localities);
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        }
+
+        function renderPopularCities(localities) {
+            const footer = document.getElementById('popularCitiesFooter');
+            footer.innerHTML = '';
+            
+            localities.slice(0, 4).forEach(loc => {
+                const link = document.createElement('a');
+                link.href = '/';
+                link.textContent = loc.city;
+                link.onclick = (e) => {
+                    e.preventDefault();
+                    window.location.href = `/?city=${encodeURIComponent(loc.city)}`;
+                };
+                footer.appendChild(link);
+            });
+        }
+
+        // Load data on page load
+        window.addEventListener('DOMContentLoaded', fetchAboutData);
+    </script>
+</body>
+</html>

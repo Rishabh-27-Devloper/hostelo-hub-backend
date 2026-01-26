@@ -1,0 +1,995 @@
+<!-- filepath: c:\Users\Kshitij Pratap Singh\Desktop\HosteloHub\backend\templates\admin\hostel-form.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if hostel %}Edit{% else %}Add{% endif %} Hostel - Hostelo Hub Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #4F46E5; --primary-dark: #4338CA; --secondary: #10B981;
+            --danger: #EF4444; --warning: #F59E0B; --info: #3B82F6;
+            --dark: #1F2937; --light: #F9FAFB; --border: #E5E7EB;
+            --text-primary: #111827; --text-secondary: #6B7280;
+            --sidebar-width: 260px;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--light); color: var(--text-primary); }
+        
+        .sidebar {
+            position: fixed; left: 0; top: 0; width: var(--sidebar-width); height: 100vh;
+            background: white; border-right: 1px solid var(--border); overflow-y: auto; z-index: 1000;
+        }
+        .sidebar-header { padding: 24px 20px; border-bottom: 1px solid var(--border); }
+        .logo { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; color: var(--primary); }
+        .logo i { font-size: 28px; }
+        .nav-menu { padding: 20px 0; }
+        .nav-section { margin-bottom: 24px; }
+        .nav-section-title {
+            padding: 0 20px; font-size: 11px; font-weight: 600; text-transform: uppercase;
+            color: var(--text-secondary); letter-spacing: 0.5px; margin-bottom: 8px;
+        }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 12px 20px;
+            color: var(--text-secondary); text-decoration: none; transition: all 0.2s;
+            font-size: 14px; font-weight: 500;
+        }
+        .nav-item:hover { background: var(--light); color: var(--primary); }
+        .nav-item.active { background: #EEF2FF; color: var(--primary); border-right: 3px solid var(--primary); }
+        .nav-item i { width: 20px; text-align: center; }
+        
+        .main-content { margin-left: var(--sidebar-width); min-height: 100vh; }
+        .topbar {
+            background: white; border-bottom: 1px solid var(--border); padding: 16px 32px;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .search-bar { flex: 1; max-width: 500px; position: relative; }
+        .search-bar input {
+            width: 100%; padding: 10px 16px 10px 42px; border: 1px solid var(--border);
+            border-radius: 8px; font-size: 14px; transition: all 0.2s;
+        }
+        .search-bar input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+        .search-bar i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); }
+        .topbar-actions { display: flex; align-items: center; gap: 16px; }
+        .btn-icon {
+            width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--border);
+            background: white; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .btn-icon:hover { background: var(--light); }
+        .user-menu { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+        .user-menu:hover { background: var(--light); }
+        .user-avatar {
+            width: 36px; height: 36px; border-radius: 50%; background: var(--primary);
+            color: white; display: flex; align-items: center; justify-content: center; font-weight: 600;
+        }
+        
+        .page-content { padding: 32px; max-width: 1200px; margin: 0 auto; }
+        .page-header {
+            display: flex; align-items: center; gap: 16px; margin-bottom: 32px;
+        }
+        .back-btn {
+            width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--border);
+            background: white; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s;
+            font-size: 18px;
+        }
+        .back-btn:hover { background: var(--light); }
+        .page-title { font-size: 28px; font-weight: 700; }
+        .page-subtitle { color: var(--text-secondary); font-size: 14px; margin-top: 4px; }
+        
+        .form-card { background: white; border-radius: 12px; border: 1px solid var(--border); padding: 32px; margin-bottom: 24px; }
+        .form-section-title { font-size: 18px; font-weight: 700; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+        
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 32px; }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        .form-label { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+        .form-label.required::after { content: ' *'; color: var(--danger); }
+        .form-help { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+        
+        .form-input, .form-select, .form-textarea {
+            padding: 12px 16px; border: 1px solid var(--border); border-radius: 8px;
+            font-size: 14px; font-family: inherit; transition: all 0.2s;
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        .form-textarea { resize: vertical; min-height: 100px; }
+        .form-input.error, .form-select.error { border-color: var(--danger); }
+        .form-error { font-size: 12px; color: var(--danger); }
+        
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+        .form-row.full { grid-template-columns: 1fr; }
+        
+        .checkbox-group { display: flex; gap: 24px; flex-wrap: wrap; }
+        .checkbox-item { display: flex; align-items: center; gap: 8px; }
+        .checkbox-item input { width: 18px; height: 18px; cursor: pointer; }
+        .checkbox-item label { cursor: pointer; font-size: 14px; }
+        
+        .photo-upload {
+            border: 2px dashed var(--border); border-radius: 12px; padding: 32px;
+            text-align: center; cursor: pointer; transition: all 0.2s;
+        }
+        .photo-upload:hover { border-color: var(--primary); background: rgba(79, 70, 229, 0.02); }
+        .photo-upload.drag-over { border-color: var(--primary); background: rgba(79, 70, 229, 0.1); }
+        .photo-upload i { font-size: 48px; color: var(--primary); margin-bottom: 12px; }
+        .photo-upload-text { font-size: 14px; color: var(--text-primary); font-weight: 500; }
+        .photo-upload-hint { font-size: 12px; color: var(--text-secondary); margin-top: 8px; }
+        #photo-input { display: none; }
+        
+        .photo-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; margin-top: 24px; }
+        .photo-item {
+            position: relative; border-radius: 8px; overflow: hidden;
+            border: 1px solid var(--border); aspect-ratio: 1;
+        }
+        .photo-item img { width: 100%; height: 100%; object-fit: cover; }
+        .photo-item-overlay {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5); opacity: 0; transition: opacity 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .photo-item:hover .photo-item-overlay { opacity: 1; }
+        .photo-item-btn {
+            width: 36px; height: 36px; border-radius: 50%; background: white;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s; border: none;
+        }
+        .photo-item-btn:hover { background: var(--light); }
+        .photo-item-badge {
+            position: absolute; top: 8px; left: 8px; background: var(--secondary);
+            color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;
+        }
+        
+        .facilities-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+        .facility-checkbox {
+            display: flex; align-items: center; gap: 10px; padding: 12px;
+            border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .facility-checkbox:hover { border-color: var(--primary); background: rgba(79, 70, 229, 0.02); }
+        .facility-checkbox input:checked + label { color: var(--primary); font-weight: 600; }
+        .facility-checkbox input { width: 18px; height: 18px; cursor: pointer; }
+        .facility-checkbox label { cursor: pointer; font-size: 14px; flex: 1; }
+        
+        .rules-list { margin-top: 16px; }
+        .rule-item {
+            display: flex; align-items: center; gap: 12px; padding: 12px;
+            border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px;
+            background: var(--light);
+        }
+        .rule-item-content { flex: 1; }
+        .rule-item-title { font-weight: 600; font-size: 14px; }
+        .rule-item-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+        .rule-item-remove {
+            background: none; border: none; color: var(--danger); cursor: pointer;
+            font-size: 16px; transition: all 0.2s;
+        }
+        .rule-item-remove:hover { transform: scale(1.2); }
+        
+        .btn {
+            padding: 12px 24px; border-radius: 8px; border: none; font-size: 14px;
+            font-weight: 600; cursor: pointer; transition: all 0.2s;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-primary:disabled { background: #9CA3AF; cursor: not-allowed; }
+        .btn-outline { background: white; border: 1px solid var(--border); color: var(--text-primary); }
+        .btn-outline:hover { background: var(--light); }
+        .btn-secondary { background: var(--secondary); color: white; }
+        .btn-secondary:hover { background: #059669; }
+        
+        .form-actions {
+            display: flex; gap: 12px; justify-content: flex-end;
+            padding-top: 24px; border-top: 1px solid var(--border);
+        }
+        
+        .spinner {
+            display: inline-block; width: 14px; height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .toast {
+            position: fixed; bottom: 24px; right: 24px; padding: 16px 20px;
+            border-radius: 8px; color: white; font-weight: 500; z-index: 3000;
+            animation: slideInUp 0.3s;
+        }
+        @keyframes slideInUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .toast.success { background: var(--secondary); }
+        .toast.error { background: var(--danger); }
+        .toast.info { background: var(--info); }
+        
+        .loading-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5); display: none; align-items: center;
+            justify-content: center; z-index: 4000;
+        }
+        .loading-overlay.active { display: flex; }
+        .loading-spinner { color: white; font-size: 32px; }
+        
+        @media (max-width: 1024px) {
+            .sidebar { transform: translateX(-100%); }
+            .main-content { margin-left: 0; }
+            .form-row { grid-template-columns: 1fr; }
+            .photo-gallery { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+        #map {
+            height: 400px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-building"></i>
+                <span>Hostelo Hub</span>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <div class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <a href="/admin/dashboard" class="nav-item">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/admin/analytics" class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Analytics</span>
+                </a>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">Management</div>
+                <a href="/admin/hostels" class="nav-item active">
+                    <i class="fas fa-hotel"></i>
+                    <span>Hostels</span>
+                </a>
+                <a href="/admin/bookings" class="nav-item">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Bookings</span>
+                </a>
+                <a href="/admin/students" class="nav-item">
+                    <i class="fas fa-users"></i>
+                    <span>Students</span>
+                </a>
+                <a href="/admin/reviews" class="nav-item">
+                    <i class="fas fa-star"></i>
+                    <span>Reviews</span>
+                </a>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">Configuration</div>
+                <a href="/admin/settings" class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="page-content">
+            <div class="page-header">
+                <button class="back-btn" onclick="goBack()" title="Back to Hostels">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div>
+                    <h1 class="page-title">{% if hostel %}Edit Hostel{% else %}Add New Hostel{% endif %}</h1>
+                    <p class="page-subtitle">{% if hostel %}Update hostel information and details{% else %}Create a new hostel listing{% endif %}</p>
+                </div>
+            </div>
+
+            <form id="hostel-form">
+                <!-- Basic Information -->
+                <div class="form-card">
+                    <h3 class="form-section-title"><i class="fas fa-info-circle"></i> Basic Information</h3>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label required">Hostel Name</label>
+                            <input type="text" class="form-input" id="name" name="name" placeholder="Enter hostel name" required>
+                            <span class="form-error" id="name-error"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label required">Hostel Type</label>
+                            <select class="form-select" id="hostel_type" name="hostel_type" required>
+                                <option value="">Select Type</option>
+                                <option value="boys">Boys Only</option>
+                                <option value="girls">Girls Only</option>
+                                <option value="unisex">Unisex</option>
+                            </select>
+                            <span class="form-error" id="hostel_type-error"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label required">City</label>
+                            <select class="form-select" id="city_id" name="city_id" required onchange="loadLocalities()">
+                                <option value="">Select City</option>
+                            </select>
+                            <span class="form-error" id="city_id-error"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label required">Locality</label>
+                            <select class="form-select" id="locality_id" name="locality_id" required>
+                                <option value="">Select Locality</option>
+                            </select>
+                            <span class="form-error" id="locality_id-error"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row full">
+                        <div class="form-group">
+                            <label class="form-label required">Address</label>
+                            <textarea class="form-textarea" id="hostel_address" name="hostel_address" placeholder="Enter complete address" required></textarea>
+                            <span class="form-error" id="hostel_address-error"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row full">
+                        <div class="form-group">
+                            <label class="form-label">Short Description</label>
+                            <input type="text" class="form-input" id="short_description" name="short_description" placeholder="Brief description for listing (max 100 chars)" maxlength="100">
+                            <span class="form-help"><span id="short-desc-count">0</span>/100</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row full">
+                        <div class="form-group">
+                            <label class="form-label">Detailed Description</label>
+                            <textarea class="form-textarea" id="description" name="description" placeholder="Detailed information about the hostel, amenities, environment, etc."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pricing Information -->
+                <div class="form-card">
+                    <h3 class="form-section-title"><i class="fas fa-rupee-sign"></i> Pricing Information</h3>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label required">Rent Type</label>
+                            <select class="form-select" id="rent_type" name="rent_type" required>
+                                <option value="monthly">Monthly</option>
+                                <option value="quarterly">Quarterly</option>
+                                <option value="yearly">Yearly</option>
+                                <option value="daily">Daily</option>
+                            </select>
+                            <span class="form-error" id="rent_type-error"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label required">Rent Amount (₹)</label>
+                            <input type="number" class="form-input" id="rent_amount" name="rent_amount" placeholder="Enter rent amount" required min="0" step="100">
+                            <span class="form-error" id="rent_amount-error"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Security Deposit (₹)</label>
+                            <input type="number" class="form-input" id="security_deposit" name="security_deposit" placeholder="Enter security deposit" min="0" step="100">
+                            <span class="form-help">If no security deposit, leave blank</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Capacity & Owner -->
+                <div class="form-card">
+                    <h3 class="form-section-title"><i class="fas fa-users"></i> Capacity & Owner</h3>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label required">Total Capacity</label>
+                            <input type="number" class="form-input" id="total_capacity" name="total_capacity" placeholder="Total number of beds" required min="1">
+                            <span class="form-error" id="total_capacity-error"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Current Vacancy</label>
+                            <input type="number" class="form-input" id="current_vacancy" name="current_vacancy" placeholder="Current vacant beds" min="0" readonly>
+                            <span class="form-help">Auto-updated based on bookings</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label required">Owner</label>
+                            <select class="form-select" id="owner_id" name="owner_id" required>
+                                <option value="">Select Owner</option>
+                            </select>
+                            <span class="form-error" id="owner_id-error"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Facilities -->
+                <div class="form-card">
+                    <h3 class="form-section-title"><i class="fas fa-star"></i> Facilities</h3>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">Select all facilities available in this hostel</p>
+                    
+                    <div class="facilities-grid" id="facilities-container">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- House Rules -->
+                <div class="form-card">
+                    <h3 class="form-section-title"><i class="fas fa-gavel"></i> House Rules</h3>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">Set house rules for residents</p>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Rule Title</label>
+                            <input type="text" class="form-input" id="rule-title" placeholder="e.g., No Smoking">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Rule Description</label>
+                            <input type="text" class="form-input" id="rule-desc" placeholder="Provide details about the rule">
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="addRule()">
+                        <i class="fas fa-plus"></i> Add Rule
+                    </button>
+                    
+                    <div class="rules-list" id="rules-container">
+                        <!-- Rules populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Photos -->
+                <div class="form-card">
+                    <h3 class="form-section-title"><i class="fas fa-images"></i> Photos</h3>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">Upload clear photos of your hostel</p>
+                    
+                    <div class="photo-upload" id="photo-drop-zone">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p class="photo-upload-text">Click to upload or drag photos here</p>
+                        <p class="photo-upload-hint">PNG, JPG, GIF up to 10MB</p>
+                        <input type="file" id="photo-input" multiple accept="image/*" onchange="handlePhotoSelect(event)">
+                    </div>
+                    
+                    <div class="photo-gallery" id="photo-gallery">
+                        <!-- Photos displayed here -->
+                    </div>
+                </div>
+
+                <!-- Hostel Location -->
+                <div class="form-card">
+                    <h3 class="form-section-title"><i class="fas fa-map-marker-alt"></i> Hostel Location</h3>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">Set the location of your hostel on the map</p>
+                    
+                    <div id="map" style="height: 300px; width: 100%; border-radius: 8px;"></div><br>
+                    <label for="latitude" class="form-label required">Latitude</label>
+                    <input type="text" class="form-input" id="latitude" name="latitude" oninput="mark()" required><br><br>
+                    <label for="longitude" class="form-label required">Longitude</label>
+                    <input type="text" class="form-input" id="longitude" name="longitude" oninput="mark()" required>
+                </div>
+
+                <!-- Status -->
+                <div class="form-card">
+                    <h3 class="form-section-title"><i class="fas fa-toggle-on"></i> Status</h3>
+                    
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="is_featured" name="is_featured">
+                            <label for="is_featured">Feature this hostel (appears in featured section)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="is_verified" name="is_verified">
+                            <label for="is_verified">Mark as verified</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-card">
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="goBack()">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="submit-btn">
+                            <i class="fas fa-save"></i> {% if hostel %}Update Hostel{% else %}Create Hostel{% endif %}
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+        </div>
+    </div>
+
+    <script>
+        const hostelData = {{ hostel.hostel | tojson if hostel else 'null' }};
+        {% if hostel %}
+        const ownerData = {{hostel.primary_owner | tojson }};
+        const photosData = {{hostel.photos | tojson }};
+        const facilitiesData = {{hostel.facilities | tojson }};
+        const rulesData = {{hostel.rules | tojson }};
+        const locationData = {{hostel.location | tojson }};        
+        {% endif %}
+        const hostelId = {{ hostel.hostel.id if hostel else 'null' }};
+        const isEditMode = hostelId !== null;
+        let selectedPhotos = [];
+        let existingPhotos = [];
+        let selectedRules =  [];
+        let selectedFacilities = [];
+
+        // Initialize form
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCities();
+            loadFacilities();
+            loadOwners();
+            
+            if (isEditMode) {
+                loadHostelData();
+            }
+            
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Photo drop zone
+            const dropZone = document.getElementById('photo-drop-zone');
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('drag-over');
+            });
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('drag-over');
+            });
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('drag-over');
+                handlePhotoSelect({ target: { files: e.dataTransfer.files } });
+            });
+            
+            // Short description character count
+            document.getElementById('short_description').addEventListener('input', (e) => {
+                document.getElementById('short-desc-count').textContent = e.target.value.length;
+            });
+            
+            // Form submission
+            document.getElementById('hostel-form').addEventListener('submit', submitForm);
+        }
+
+        async function loadCities() {
+            try {
+                const response = await fetch('/admin/api/cities');
+                const cities = await response.json();
+                
+                const select = document.getElementById('city_id');
+                select.innerHTML = '<option value="">Select City</option>' +
+                    cities.map(c => `<option value="${c.id}">${c.city}</option>`).join('');
+                
+                {% if hostel %}
+                select.value = hostelData.city_id;
+                loadLocalities();
+                {% endif %}
+            } catch (error) {
+                console.error('Error loading cities:', error);
+                showToast('Error loading cities', 'error');
+            }
+        }
+
+        async function loadLocalities() {
+            const cityId = document.getElementById('city_id').value;
+            if (!cityId) {
+                document.getElementById('locality_id').innerHTML = '<option value="">Select Locality</option>';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/admin/api/cities/${cityId}/localities`);
+                const { localities } = await response.json();
+                
+                const select = document.getElementById('locality_id');
+                select.innerHTML = '<option value="">Select Locality</option>' +
+                    localities.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+                
+                {% if hostel %}
+                select.value = hostelData.locality_id;
+                {% endif %}
+            } catch (error) {
+                console.error('Error loading localities:', error);
+                showToast('Error loading localities', 'error');
+            }
+        }
+
+        async function loadFacilities() {
+            try {
+                const response = await fetch('/admin/api/facilities');
+                const { facilities } = await response.json();
+                
+                const container = document.getElementById('facilities-container');
+                container.innerHTML = facilities.map(f => `
+                    <label class="facility-checkbox">
+                        <input type="checkbox" value="${f.id}" class="facility-select">
+                        <label>${f.name}</label>
+                    </label>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading facilities:', error);
+                showToast('Error loading facilities', 'error');
+            }
+        }
+
+        async function loadOwners() {
+            try {
+                const response = await fetch('/admin/api/hostel-owners');
+                const { owners } = await response.json();
+                
+                const select = document.getElementById('owner_id');
+                select.innerHTML = '<option value="">Select Owner</option>' +
+                    owners.map(o => `<option value="${o.id}">${o.owner_name} : ${o.owner_address}</option>`).join('');
+                
+                {% if hostel %}
+                select.value = hostelData.owner_id;
+                {% endif %}
+            } catch (error) {
+                console.error('Error loading owners:', error);
+                showToast('Error loading owners', 'error');
+            }
+        }
+
+        function handlePhotoSelect(event) {
+            const files = Array.from(event.target.files);
+            files.forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        selectedPhotos.push({
+                            name: file.name,
+                            data: e.target.result,
+                            file: file
+                        });
+                        renderPhotos();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        function renderPhotos() {
+            const gallery = document.getElementById('photo-gallery');
+            console.log(existingPhotos);
+            console.log(selectedPhotos);
+            const allPhotos = [...existingPhotos, ...selectedPhotos];
+            console.log(allPhotos);
+            if (allPhotos.length === 0) {
+                gallery.innerHTML = '';
+                return;
+            }
+            
+            gallery.innerHTML = allPhotos.map((photo, idx) => {
+                const isExisting = idx < existingPhotos.length;
+                const photoId = isExisting ? photo.id : null;
+                
+                return `
+                    <div class="photo-item">
+                        <img src="${isExisting ? photo.photo_url : photo.data}" alt="Photo">
+                        ${isExisting && photo.is_primary ? '<div class="photo-item-badge">Primary</div>' : ''}
+                        <div class="photo-item-overlay">
+                            ${!isExisting ? `
+                                <button type="button" class="photo-item-btn" onclick="removeSelectedPhoto(${idx})" title="Remove">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            ` : `
+                                <button type="button" class="photo-item-btn" onclick="setPrimaryPhoto(${photoId})" title="Set as primary">
+                                    <i class="fas fa-star"></i>
+                                </button>
+                                <button type="button" class="photo-item-btn" onclick="removeExistingPhoto(${photoId})" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function removeSelectedPhoto(idx) {
+            selectedPhotos.splice(idx, 1);
+            renderPhotos();
+        }
+
+        function removeExistingPhoto(photoId) {
+            existingPhotos = existingPhotos.filter(p => p.id !== photoId);
+            renderPhotos();
+        }
+
+        function addRule() {
+            const title = document.getElementById('rule-title').value.trim();
+            const desc = document.getElementById('rule-desc').value.trim();
+            
+            if (!title) {
+                showToast('Please enter a rule title', 'error');
+                return;
+            }
+            
+            selectedRules.push({ title, description: desc });
+            document.getElementById('rule-title').value = '';
+            document.getElementById('rule-desc').value = '';
+            renderRules();
+        }
+
+        function renderRules() {
+            const container = document.getElementById('rules-container');
+            
+            if (selectedRules.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+            
+            container.innerHTML = selectedRules.map((rule, idx) => `
+                <div class="rule-item">
+                    <div class="rule-item-content">
+                        <div class="rule-item-title">${rule.title}</div>
+                        ${rule.description ? `<div class="rule-item-desc">${rule.description}</div>` : ''}
+                    </div>
+                    <button type="button" class="rule-item-remove" onclick="removeRule(${idx})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function removeRule(idx) {
+            selectedRules.splice(idx, 1);
+            renderRules();
+        }
+
+        {% if hostel %}
+        async function loadHostelData() {
+            try {
+                // const response = await fetch(`/admin/api/hostels/{{ hostel.hostel.id }}`);
+                // const data = await response.json();
+                // const hostel = data.hostel;
+                
+                // Fill basic info
+                document.getElementById('name').value = hostelData.name;
+                document.getElementById('hostel_type').value = hostelData.hostel_type;
+                document.getElementById('hostel_address').value = hostelData.hostel_address;
+                document.getElementById('short_description').value = hostelData.short_description || '';
+                document.getElementById('description').value = hostelData.description || '';
+                document.getElementById('short-desc-count').textContent = hostelData.short_description ? hostelData.short_description.length : 0;
+                
+                // Pricing
+                document.getElementById('rent_type').value = hostelData.rent_type;
+                document.getElementById('rent_amount').value = hostelData.rent_amount / 100;
+                document.getElementById('security_deposit').value = hostelData.security_deposit / 100 || '';
+                
+                // Capacity
+                document.getElementById('total_capacity').value = hostelData.total_capacity;
+                document.getElementById('current_vacancy').value = hostelData.vacancy;
+                
+                // Wait for owners to load, then set owner
+                setTimeout(() => {
+                    document.getElementById('owner_id').value = ownerData.owner_id || '';
+                }, 500);
+                
+                // Status
+                document.getElementById('is_featured').checked = hostelData.is_featured;
+                document.getElementById('is_verified').checked = hostelData.is_verified;
+                
+                // Load photos
+                
+                existingPhotos = photosData;
+                renderPhotos();
+
+                //load Rules
+                selectedRules = rulesData || [];
+                renderRules();
+                                
+                // Load facilities
+                setTimeout(() => {
+                    const facilities = document.querySelectorAll('.facility-select');
+                    const selectedFacs = facilitiesData;
+                    
+                    facilities.forEach(cb => {
+                        cb.checked = selectedFacs.some(f => f.facility.id === parseInt(cb.value));
+                    });
+                }, 500);
+            } catch (error) {
+                console.error('Error loading hostel data:', error);
+                showToast('Error loading hostel data', 'error');
+            }
+        }
+        {% endif %}
+
+        async function submitForm(e) {
+            e.preventDefault();
+            
+            // Validate
+            if (!validateForm()) return;
+            
+            showLoading(true);
+            
+            try {
+                const formData = new FormData();
+                
+                // Basic fields
+                formData.append('name', document.getElementById('name').value);
+                formData.append('hostel_type', document.getElementById('hostel_type').value);
+                formData.append('city_id', document.getElementById('city_id').value);
+                formData.append('locality_id', document.getElementById('locality_id').value);
+                formData.append('hostel_address', document.getElementById('hostel_address').value);
+                formData.append('short_description', document.getElementById('short_description').value);
+                formData.append('description', document.getElementById('description').value);
+                
+                // Pricing
+                formData.append('rent_type', document.getElementById('rent_type').value);
+                formData.append('rent_amount', document.getElementById('rent_amount').value);
+                formData.append('security_deposit', document.getElementById('security_deposit').value || '0');
+                
+                // Capacity & Owner
+                formData.append('total_capacity', document.getElementById('total_capacity').value);
+                formData.append('owner_id', document.getElementById('owner_id').value);
+                
+                // Facilities
+                const selectedFacs = Array.from(document.querySelectorAll('.facility-select:checked'))
+                    .map(cb => cb.value);
+                formData.append('facilities', JSON.stringify(selectedFacs));
+                
+                // Rules
+                formData.append('rules', JSON.stringify(selectedRules));
+                
+                // Status
+                formData.append('is_featured', document.getElementById('is_featured').checked);
+                formData.append('is_verified', document.getElementById('is_verified').checked);
+
+                formData.append('latitude', document.getElementById('latitude').value);
+                formData.append('longitude', document.getElementById('longitude').value);
+                
+                // New photos
+                selectedPhotos.forEach(photo => {
+                    formData.append('photos', photo.file);
+                });
+                
+                // Removed photos
+                const removedPhotos = {% if hostel %} (() => {
+                    if (!Array.isArray(existingPhotos)) return [];
+                    const original = {{ hostel.photos | tojson if hostel.photos else '[]' }};
+                    return original.filter(p => !existingPhotos.find(ep => ep.id === p.id)).map(p => p.id);
+                })() {% else %} [] {% endif %};
+                if (removedPhotos.length > 0) {
+                    formData.append('removed_photos', JSON.stringify(removedPhotos));
+                }
+                
+                const method = isEditMode ? 'PUT' : 'POST';
+                const url = isEditMode ? `/admin/api/hostels/${hostelId}` : '/admin/api/hostels';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showToast(`Hostel ${isEditMode ? 'updated' : 'created'} successfully`, 'success');
+                    setTimeout(() => {
+                        window.location.href = '/admin/hostels';
+                    }, 1500);
+                } else {
+                    showToast(result.error || 'Error saving hostel', 'error');
+                }
+            } catch (error) {
+                console.error('Error submitting form:', error);
+                showToast('Error saving hostel', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function validateForm() {
+            const required = ['name', 'hostel_type', 'city_id', 'locality_id', 'hostel_address', 'rent_type', 'rent_amount', 'total_capacity', 'owner_id','latitude','longitude'];
+            let isValid = true;
+            
+            required.forEach(field => {
+                const el = document.getElementById(field);
+                const value = el.value.trim();
+                
+                if (!value) {
+                    el.classList.add('error');
+                    const errorEl = document.getElementById(`${field}-error`);
+                    if (errorEl) errorEl.textContent = 'This field is required';
+                    isValid = false;
+                } else {
+                    el.classList.remove('error');
+                    const errorEl = document.getElementById(`${field}-error`);
+                    if (errorEl) errorEl.textContent = '';
+                }
+            });
+            
+            return isValid;
+        }
+
+        function goBack() {
+            window.location.href = '/admin/hostels';
+        }
+
+        function showLoading(show) {
+            const overlay = document.getElementById('loading-overlay');
+            const btn = document.getElementById('submit-btn');
+            
+            if (show) {
+                overlay.classList.add('active');
+                btn.disabled = true;
+            } else {
+                overlay.classList.remove('active');
+                btn.disabled = false;
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideInUp 0.3s reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+{% if hostel %}
+const map = L.map('map').setView([locationData.latitude|| 25.609828164986, locationData.longitude || 85.10254627614327], 16);
+let marker = L.marker({'lat': locationData.latitude, 'lng': locationData.longitude}).addTo(map);
+document.getElementById('latitude').value = locationData.latitude;
+document.getElementById('longitude').value = locationData.longitude;
+{% else %}
+const map = L.map('map').setView([25.609828164986, 85.10254627614327], 10);
+let marker;
+{% endif %}
+  // Add tile layer
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap'
+  }).addTo(map);
+
+  // Marker variable
+  
+
+  // Click event to place or move pin
+  map.on('click', function (e) {
+    const lat = e.latlng.lat;
+    const lng = e.latlng.lng;
+
+    if (marker) {
+      marker.setLatLng(e.latlng);
+    } else {
+      marker = L.marker(e.latlng).addTo(map);
+    }
+
+    // Example: log or store coordinates
+    document.getElementById('latitude').value = lat;
+    document.getElementById('longitude').value = lng;
+  });
+  function mark(){
+    const lat = document.getElementById('latitude').value
+    const lng = document.getElementById('longitude').value
+    const latlong = {
+        lat:lat,
+        lng:lng
+    }
+    if (marker) {
+        marker.setLatLng(latlong);
+    }else{
+        marker = L.marker(latlong).addTo(map);
+    }
+  }
+    </script>
+</body>
+</html>

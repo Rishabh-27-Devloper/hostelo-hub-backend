@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Hostel - Hostelo Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #F5F7FA;
+            color: #333;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .logo .blue { color: #2E5C8A; }
+        .logo .orange { color: #F7931E; }
+
+        .secure-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: #E8F5E9;
+            border-radius: 20px;
+            color: #4CAF50;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Container */
+        .booking-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Progress Steps */
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .progress-line {
+            position: absolute;
+            top: 25px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #E0E0E0;
+            z-index: 0;
+        }
+
+        .progress-line-fill {
+            height: 100%;
+            background: #F7931E;
+            transition: width 0.3s;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            z-index: 1;
+            position: relative;
+        }
+
+        .step-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #E0E0E0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #999;
+            transition: all 0.3s;
+        }
+
+        .step.active .step-circle {
+            border-color: #F7931E;
+            background: #F7931E;
+            color: white;
+        }
+
+        .step.completed .step-circle {
+            border-color: #4CAF50;
+            background: #4CAF50;
+            color: white;
+        }
+
+        .step-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #999;
+        }
+
+        .step.active .step-label,
+        .step.completed .step-label {
+            color: #333;
+        }
+
+        /* Main Layout */
+        .booking-layout {
+            display: grid;
+            grid-template-columns: 1fr 450px;
+            gap: 40px;
+        }
+
+        /* Left Side - Forms */
+        .booking-forms {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        .form-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #F0F0F0;
+        }
+
+        .form-header-icon {
+            width: 40px;
+            height: 40px;
+            background: #FFF5EB;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #F7931E;
+            font-size: 18px;
+        }
+
+        .form-header h2 {
+            font-size: 20px;
+            color: #202124;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group label .required {
+            color: #F44336;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #E0E0E0;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #F7931E;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .date-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* Offer Code */
+        .offer-section {
+            display: flex;
+            gap: 10px;
+        }
+
+        .offer-input {
+            flex: 1;
+        }
+
+        .apply-btn {
+            padding: 12px 25px;
+            background: #F7931E;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .apply-btn:hover {
+            background: #E68317;
+        }
+
+        .offer-success {
+            margin-top: 10px;
+            padding: 12px;
+            background: #E8F5E9;
+            border-radius: 8px;
+            color: #4CAF50;
+            font-weight: 600;
+            display: none;
+        }
+
+        /* Payment Options */
+        .payment-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .payment-option {
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .payment-option:hover {
+            border-color: #F7931E;
+        }
+
+        .payment-option.selected {
+            border-color: #F7931E;
+            background: #FFF5EB;
+        }
+
+        .payment-icon {
+            width: 50px;
+            height: 50px;
+            background: #F8F9FA;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .payment-info {
+            flex: 1;
+        }
+
+        .payment-name {
+            font-weight: 600;
+            color: #202124;
+            margin-bottom: 4px;
+        }
+
+        .payment-desc {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .payment-radio {
+            width: 20px;
+            height: 20px;
+            accent-color: #F7931E;
+        }
+
+        /* Checkbox */
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+            accent-color: #F7931E;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            font-size: 14px;
+            color: #5F6368;
+            line-height: 1.5;
+            cursor: pointer;
+        }
+
+        .checkbox-group label a {
+            color: #F7931E;
+            text-decoration: none;
+        }
+
+        /* Buttons */
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #F7931E;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            background: #E68317;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(247,147,30,0.3);
+        }
+
+        .btn-primary:disabled {
+            background: #CCC;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #666;
+            border: 2px solid #E0E0E0;
+        }
+
+        .btn-secondary:hover {
+            border-color: #F7931E;
+            color: #F7931E;
+        }
+
+        /* Right Sidebar - Summary */
+        .booking-summary {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            border: 2px solid #E0E0E0;
+        }
+
+        .summary-header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #F0F0F0;
+        }
+
+        .summary-header h3 {
+            font-size: 20px;
+            color: #202124;
+            margin-bottom: 15px;
+        }
+
+        .hostel-summary {
+            display: flex;
+            gap: 15px;
+        }
+
+        .hostel-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .hostel-info h4 {
+            font-size: 16px;
+            color: #202124;
+            margin-bottom: 5px;
+        }
+
+        .hostel-location {
+            font-size: 13px;
+            color: #999;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .price-breakdown {
+            margin: 20px 0;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+
+        .price-row.discount {
+            color: #4CAF50;
+        }
+
+        .price-row.total {
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #F0F0F0;
+            color: #F7931E;
+        }
+
+        .savings-badge {
+            margin-top: 15px;
+            padding: 12px;
+            background: #E8F5E9;
+            border-radius: 8px;
+            text-align: center;
+            color: #4CAF50;
+            font-weight: 600;
+        }
+
+        .payment-secure {
+            margin-top: 20px;
+            padding: 15px;
+            background: #F8F9FA;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: #5F6368;
+        }
+
+        .payment-secure i {
+            color: #4CAF50;
+            font-size: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .booking-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .booking-summary {
+                position: static;
+            }
+
+            .payment-options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .progress-steps {
+                overflow-x: auto;
+                padding-bottom: 10px;
+            }
+
+            .step-label {
+                font-size: 12px;
+            }
+
+            .date-inputs {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #F0F0F0;
+            border-top-color: #F7931E;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="logo" onclick="window.location.href='/'">
+                <i class="fas fa-building"></i>
+                <span><span class="blue">Hostelo</span><span class="orange">Hub</span><sup>™</sup></span>
+            </div>
+            <div class="secure-badge">
+                <i class="fas fa-lock"></i>
+                <span>Secure Checkout</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="booking-container">
+        <!-- Progress Steps -->
+        <div class="progress-steps">
+            <div class="progress-line">
+                <div class="progress-line-fill" id="progressFill" style="width: 33%"></div>
+            </div>
+            <div class="step active" id="step1">
+                <div class="step-circle">1</div>
+                <div class="step-label">Details</div>
+            </div>
+            <div class="step" id="step2">
+                <div class="step-circle">2</div>
+                <div class="step-label">Payment</div>
+            </div>
+            <div class="step" id="step3">
+                <div class="step-circle">3</div>
+                <div class="step-label">Confirmation</div>
+            </div>
+        </div>
+
+        <!-- Main Layout -->
+        <div class="booking-layout">
+            <!-- Left Side - Forms -->
+            <div class="booking-forms">
+                <!-- Step 1: Booking Details -->
+                <div class="form-card" id="detailsForm">
+                    <div class="form-header">
+                        <div class="form-header-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h2>Your Details</h2>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Full Name <span class="required">*</span></label>
+                        <input type="text" id="studentName" placeholder="Enter your full name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Mobile Number <span class="required">*</span></label>
+                        <input type="tel" id="studentPhone" placeholder="10-digit mobile number" maxlength="10" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email (Optional)</label>
+                        <input type="email" id="studentEmail" placeholder="your@email.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Check-in Date <span class="required">*</span></label>
+                        <input type="date" id="checkInDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Special Requests (Optional)</label>
+                        <textarea id="specialRequests" placeholder="Any specific requirements or preferences..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Have a referral code?</label>
+                        <div class="offer-section">
+                            <input type="text" class="offer-input" id="referralCode" placeholder="Enter referral code">
+                            <button class="apply-btn" onclick="applyReferralCode()">Apply</button>
+                        </div>
+                        <div class="offer-success" id="referralSuccess">
+                            <i class="fas fa-check-circle"></i> Referral code applied! You'll get cashback after booking.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Payment Method (Hidden initially) -->
+                <div class="form-card" id="paymentForm" style="display: none;">
+                    <div class="form-header">
+                        <div class="form-header-icon">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <h2>Payment Method</h2>
+                    </div>
+
+                    <div class="payment-options">
+                        <div class="payment-option selected" onclick="selectPayment('razorpay')">
+                            <div class="payment-icon">💳</div>
+                            <div class="payment-info">
+                                <div class="payment-name">Card / UPI</div>
+                                <div class="payment-desc">Razorpay</div>
+                            </div>
+                            <input type="radio" name="payment" class="payment-radio" checked>
+                        </div>
+
+                        <div class="payment-option" onclick="selectPayment('wallet')">
+                            <div class="payment-icon">👛</div>
+                            <div class="payment-info">
+                                <div class="payment-name">Wallet</div>
+                                <div class="payment-desc">Use balance</div>
+                            </div>
+                            <input type="radio" name="payment" class="payment-radio">
+                        </div>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="termsCheckbox" required>
+                        <label for="termsCheckbox">
+                            I agree to the <a href="/terms" target="_blank">Terms & Conditions</a> and 
+                            <a href="/privacy" target="_blank">Privacy Policy</a>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <button class="btn btn-secondary" id="backBtn" onclick="previousStep()" style="display: none;">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button class="btn btn-primary" id="continueBtn" onclick="nextStep()">
+                        Continue <i class="fas fa-arrow-right"></i>
+                    </button>
+                    <button class="btn btn-primary" id="payBtn" onclick="proceedToPayment()" style="display: none;">
+                        <i class="fas fa-lock"></i> Proceed to Pay
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Sidebar - Summary -->
+            <div class="booking-summary">
+                <div class="summary-card">
+                    <div class="summary-header">
+                        <h3>Booking Summary</h3>
+                        <div class="hostel-summary">
+                            <img id="summaryImage" src="" alt="Hostel" class="hostel-image">
+                            <div class="hostel-info">
+                                <h4 id="summaryName">Loading...</h4>
+                                <div class="hostel-location">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span id="summaryLocation">Location</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="price-breakdown">
+                        <div class="price-row">
+                            <span>Monthly Rent</span>
+                            <span id="summaryRent">₹0</span>
+                        </div>
+                        <div class="price-row">
+                            <span>Security Deposit</span>
+                            <span id="summaryDeposit">₹0</span>
+                        </div>
+                        <div class="price-row discount" id="discountRow" style="display: none;">
+                            <span>Discount</span>
+                            <span id="summaryDiscount">-₹0</span>
+                        </div>
+                        <div class="price-row total">
+                            <span>Total Amount</span>
+                            <span id="summaryTotal">₹0</span>
+                        </div>
+                    </div>
+
+                    <div class="savings-badge" id="savingsBadge" style="display: none;">
+                        🎉 You're saving ₹<span id="savingsAmount">0</span>!
+                    </div>
+
+                    <div class="payment-secure">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Your payment is 100% secure and encrypted</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <h3>Processing your booking...</h3>
+            <p>Please don't close this window</p>
+        </div>
+    </div>
+
+    <script>
+        let hostelData = null;
+        let currentStep = 1;
+        let selectedPayment = 'razorpay';
+        let appliedReferral = null;
+        const hostelId = window.location.pathname.split('/').pop();
+
+        // Load hostel and user data
+        window.addEventListener('DOMContentLoaded', () => {
+            checkSession();
+            loadHostelData();
+            setMinCheckInDate();
+        });
+
+        async function checkSession() {
+            const response = await fetch('/api/check-session');
+            const data = await response.json();
+            if (!data.logged_in) {
+                alert('Please login to continue');
+                window.location.href = '/login';
+            }
+        }
+
+        async function loadHostelData() {
+            try {
+                const response = await fetch(`/api/hostels/${hostelId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    hostelData = data.hostel;
+                    populateHostelInfo();
+                }
+            } catch (error) {
+                console.error('Error loading hostel:', error);
+            }
+        }
+
+        function populateHostelInfo() {
+            const rent = Math.round(hostelData.rent_amount / 100);
+            const deposit = Math.round(hostelData.security_deposit / 100);
+            const total = rent + deposit;
+
+            document.getElementById('summaryImage').src = hostelData.photos?.[0] || '';
+            document.getElementById('summaryName').textContent = hostelData.name;
+            document.getElementById('summaryLocation').textContent = `${hostelData.locality}, ${hostelData.city}`;
+            document.getElementById('summaryRent').textContent = `₹${rent.toLocaleString()}`;
+            document.getElementById('summaryDeposit').textContent = `₹${deposit.toLocaleString()}`;
+            document.getElementById('summaryTotal').textContent = `₹${total.toLocaleString()}`;
+        }
+
+        function setMinCheckInDate() {
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const minDate = tomorrow.toISOString().split('T')[0];
+            document.getElementById('checkInDate').setAttribute('min', minDate);
+            document.getElementById('checkInDate').value = minDate;
+        }
+
+        function nextStep() {
+            if (currentStep === 1) {
+                if (!validateDetailsForm()) return;
+                
+                currentStep = 2;
+                updateProgress();
+                showPaymentForm();
+            }
+        }
+
+        function previousStep() {
+            if (currentStep === 2) {
+                currentStep = 1;
+                updateProgress();
+                showDetailsForm();
+            }
+        }
+
+        function updateProgress() {
+            // Update progress bar
+            const fillWidth = (currentStep / 3) * 100;
+            document.getElementById('progressFill').style.width = fillWidth + '%';
+
+            // Update step indicators
+            for (let i = 1; i <= 3; i++) {
+                const step = document.getElementById(`step${i}`);
+                step.classList.remove('active', 'completed');
+                
+                if (i < currentStep) {
+                    step.classList.add('completed');
+                    step.querySelector('.step-circle').innerHTML = '<i class="fas fa-check"></i>';
+                } else if (i === currentStep) {
+                    step.classList.add('active');
+                    step.querySelector('.step-circle').textContent = i;
+                } else {
+                    step.querySelector('.step-circle').textContent = i;
+                }
+            }
+        }
+
+        function showPaymentForm() {
+            document.getElementById('detailsForm').style.display = 'none';
+            document.getElementById('paymentForm').style.display = 'block';
+            document.getElementById('backBtn').style.display = 'flex';
+            document.getElementById('continueBtn').style.display = 'none';
+            document.getElementById('payBtn').style.display = 'flex';
+        }
+
+        function showDetailsForm() {
+            document.getElementById('detailsForm').style.display = 'block';
+            document.getElementById('paymentForm').style.display = 'none';
+            document.getElementById('backBtn').style.display = 'none';
+            document.getElementById('continueBtn').style.display = 'flex';
+            document.getElementById('payBtn').style.display = 'none';
+        }
+
+        function validateDetailsForm() {
+            const name = document.getElementById('studentName').value.trim();
+            const phone = document.getElementById('studentPhone').value.trim();
+            const checkIn = document.getElementById('checkInDate').value;
+
+            if (!name) {
+                alert('Please enter your name');
+                return false;
+            }
+
+            if (!phone || phone.length !== 10) {
+                alert('Please enter a valid 10-digit mobile number');
+                return false;
+            }
+
+            if (!checkIn) {
+                alert('Please select a check-in date');
+                return false;
+            }
+
+            return true;
+        }
+
+        function selectPayment(method) {
+            selectedPayment = method;
+            document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
+        }
+
+        async function applyReferralCode() {
+            const code = document.getElementById('referralCode').value.trim().toUpperCase();
+            if (!code) {
+                alert('Please enter a referral code');
+                return;
+            }
+
+            appliedReferral = code;
+            document.getElementById('referralSuccess').style.display = 'block';
+        }
+
+        async function proceedToPayment() {
+            const terms = document.getElementById('termsCheckbox').checked;
+            if (!terms) {
+                alert('Please accept the terms and conditions');
+                return;
+            }
+
+            document.getElementById('loadingOverlay').classList.add('active');
+
+            try {
+                // Create booking
+                const bookingData = {
+                    hostel_id: parseInt(hostelId),
+                    check_in_date: document.getElementById('checkInDate').value,
+                    advance_amount: Math.round(hostelData.rent_amount / 100),
+                    referral_code: appliedReferral
+                };
+
+                const bookingResponse = await fetch('/api/bookings/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bookingData)
+                });
+
+                const bookingResult = await bookingResponse.json();
+
+                if (bookingResult.success) {
+                    // Initiate payment
+                    const paymentResponse = await fetch(`/api/bookings/${bookingResult.booking.id}/payment/initiate`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ payment_method: selectedPayment })
+                    });
+
+                    const paymentData = await paymentResponse.json();
+                    
+                    if (paymentData.success) {
+                        var options = {
+                            key: paymentData.razorpay_key,
+                            amount: paymentData.amount,
+                            currency: "INR",
+                            name: paymentData.hostel_name,
+                            order_id: paymentData.razorpay_order_id,
+                            handler: function (response) {
+                            completeBooking(response, paymentData.transaction_id);
+                            }
+                        };
+                        var rzp = new Razorpay(options);
+                        rzp.open();
+                        // setTimeout(() => {
+                        //     completeBooking(bookingResult.booking.id, paymentData.transaction_id);
+                        // }, 2000);
+                    } else {
+                        throw new Error(paymentData.message || 'Payment initiation failed');
+                    }
+                } else {
+                    throw new Error(bookingResult.message || 'Booking creation failed');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+                document.getElementById('loadingOverlay').classList.remove('active');
+            }
+        }
+        async function completeBooking(response, bookingId) {
+            try {
+                const verification = await fetch(`/api/bookings/payment/confirm`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        payment_gateway_id: response.razorpay_payment_id,
+                        payment_gateway_signature: response.razorpay_signature,
+                        payment_gateway_order_id: response.razorpay_order_id,
+                        booking_id: bookingId,
+                        payment_method: selectedPayment
+                    })
+                })
+                const result = await verification.json();
+                if (result.success) {
+                    window.location.href = `/bookings`;
+                } else {
+                    throw new Error(result.message || 'Booking completion failed');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                document.getElementById('loadingOverlay').classList.remove('active');
+            }
+        }
+        async function fetchUserData() {
+            try {
+                const response = await fetch('/api/profile');
+                const data = await response.json();
+                
+                if (true) {
+                    const user = data.student;
+                    document.getElementById('studentName').value = user.name || '';
+                    document.getElementById('studentPhone').value = user.phone || '';
+                    document.getElementById('studentEmail').value = user.email || '';
+                }
+            } catch (error) {
+                console.error('Error fetching user data:', error);
+            }
+        }
+        document.addEventListener('DOMContentLoaded', fetchUserData);
+    </script>
+</body>
+</html>

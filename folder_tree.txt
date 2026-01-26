@@ -1,0 +1,116 @@
+D:\HosteloHub_App\backend
+├── __pycache__
+│   ├── extentions.cpython-313.pyc
+│   ├── extentions.cpython-314.pyc
+│   ├── main.cpython-313.pyc
+│   ├── models.cpython-313.pyc
+│   ├── models.cpython-314.pyc
+│   └── seed_data.cpython-313.pyc
+├── extentions.py
+├── foldertree.py
+├── instance
+│   ├── main_base.db
+│   └── main_base_old.db
+├── main.py
+├── models.py
+├── routes
+│   ├── __pycache__
+│   │   ├── admin.cpython-313.pyc
+│   │   ├── admin.cpython-314.pyc
+│   │   ├── api.cpython-313.pyc
+│   │   ├── user.cpython-313.pyc
+│   │   └── user.cpython-314.pyc
+│   ├── admin.py
+│   └── user.py
+├── seed_data.py
+├── services
+│   ├── __pycache__
+│   │   ├── admin_dashboard.cpython-313.pyc
+│   │   ├── admin_dashboard.cpython-314.pyc
+│   │   ├── public_dashboard.cpython-313.pyc
+│   │   ├── user_service.cpython-313.pyc
+│   │   └── user_service.cpython-314.pyc
+│   ├── admin_dashboard.py
+│   ├── public_dashboard.py
+│   └── user_service.py
+├── static
+│   ├── assets
+│   │   ├── Logo.jpeg
+│   │   ├── logo_orange.png
+│   │   └── logo_orange_min.png
+│   ├── css
+│   │   ├── home.css
+│   │   ├── main.css
+│   │   └── style.css
+│   ├── hostels
+│   │   ├── 276
+│   │   │   └── image1_Screenshot_2025-10-02_033825.png
+│   │   ├── 277
+│   │   │   └── image1_Screenshot_2025-10-02_033825.png
+│   │   ├── 278
+│   │   │   └── image1_Screenshot_2025-10-02_033825.png
+│   │   ├── 279
+│   │   │   └── image1_Screenshot_2025-10-02_033825.png
+│   │   ├── 280
+│   │   │   ├── image1_Screenshot_2025-10-02_033825.png
+│   │   │   └── image2_Screenshot_2025-10-07_010216.png
+│   │   ├── 281
+│   │   │   └── image1_Screenshot_2025-10-02_033825.png
+│   │   ├── 282
+│   │   │   └── image1_Screenshot_2025-10-02_033825.png
+│   │   ├── 288
+│   │   │   ├── image1_Screenshot_2025-10-11_013700.png
+│   │   │   ├── image2_Screenshot_2025-11-08_170118.png
+│   │   │   └── image3_Screenshot_2025-10-08_054549.png
+│   │   ├── 289
+│   │   │   ├── image1_Screenshot_2025-10-11_013700.png
+│   │   │   ├── image2_Screenshot_2025-11-08_170118.png
+│   │   │   └── image3_Screenshot_2025-10-08_054549.png
+│   │   ├── 290
+│   │   │   ├── image1_Screenshot_2025-10-11_013700.png
+│   │   │   ├── image2_Screenshot_2025-11-08_170118.png
+│   │   │   └── image3_Screenshot_2025-10-08_054549.png
+│   │   ├── 291
+│   │   │   ├── image1_Screenshot_2025-10-08_054549.png
+│   │   │   ├── image2_Screenshot_2025-10-11_013700.png
+│   │   │   └── image3_Screenshot_2025-11-08_170118.png
+│   │   ├── 292
+│   │   │   ├── image1_Screenshot_2025-10-08_054549.png
+│   │   │   ├── image2_Screenshot_2025-10-11_013700.png
+│   │   │   └── image3_Screenshot_2025-11-08_170118.png
+│   │   ├── 293
+│   │   │   └── image1_Logo.jpeg
+│   │   └── 294
+│   │       └── image1_Screenshot_2025-10-02_033825.png
+│   └── user_script.js
+└── templates
+    ├── admin
+    │   ├── analytics.html
+    │   ├── bookings.html
+    │   ├── dashboard.html
+    │   ├── hostel-detail.html
+    │   ├── hostel-form.html
+    │   ├── hostels.html
+    │   ├── login.html
+    │   ├── reviews.html
+    │   ├── settings.html
+    │   └── students.html
+    └── user
+        ├── 404.html
+        ├── 500.html
+        ├── about.html
+        ├── booking.html
+        ├── bookings.html
+        ├── complete-profile.html
+        ├── contact.html
+        ├── home.html
+        ├── hostel-detail.html
+        ├── hostels.html
+        ├── login.html
+        ├── privacy.html
+        ├── profile.html
+        ├── referral.html
+        ├── settings.html
+        ├── terms.html
+        ├── wallet.html
+        └── wishlist.html

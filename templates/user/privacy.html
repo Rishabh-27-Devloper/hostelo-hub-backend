@@ -1,0 +1,355 @@
+<!-- filepath: c:\Users\Kshitij Pratap Singh\Desktop\HosteloHub\backend\templates\user\privacy.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy - Hostelo Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="container navbar-content">
+            <div class="logo" onclick="window.location.href='/'">
+                <div class="logo-icon">
+                    <i class="fas fa-building"></i>
+                </div>
+                <span><span class="blue">Hostelo</span><span class="orange">Hub</span><sup>™</sup></span>
+            </div>
+            
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="nav-links" id="navLinks">
+                <a href="/">Home</a>
+                <a href="/about">About</a>
+                <a href="/privacy">Privacy</a>
+                <a href="/terms">Terms</a>
+                <button class="cta-btn" onclick="window.location.href='/'">Back to Home</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Privacy Header -->
+    <section style="padding-top: 100px;">
+        <div class="container">
+            <div class="terms-header">
+                <h1>Privacy Policy</h1>
+                <p>Your privacy is important to us. This Privacy Policy explains how Hostelo Hub collects, uses, discloses, and safeguards your information.</p>
+                <div class="terms-last-updated">Last Updated: January 2026</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Privacy Content -->
+    <section class="terms-section">
+        <div class="container terms-content">
+            <!-- Table of Contents -->
+            <div class="terms-toc">
+                <h2><i class="fas fa-list"></i> Table of Contents</h2>
+                <ul>
+                    <li><a href="#overview">1. Overview</a></li>
+                    <li><a href="#information-collection">2. Information We Collect</a></li>
+                    <li><a href="#information-use">3. How We Use Your Information</a></li>
+                    <li><a href="#information-sharing">4. Information Sharing</a></li>
+                    <li><a href="#data-security">5. Data Security</a></li>
+                    <li><a href="#cookies">6. Cookies & Tracking</a></li>
+                    <li><a href="#user-rights">7. Your Rights</a></li>
+                    <li><a href="#data-retention">8. Data Retention</a></li>
+                    <li><a href="#third-party">9. Third-Party Links</a></li>
+                    <li><a href="#children">10. Children's Privacy</a></li>
+                    <li><a href="#contact-privacy">11. Contact Us</a></li>
+                </ul>
+            </div>
+
+            <!-- Article 1 -->
+            <div class="terms-article" id="overview">
+                <h2>1. Overview</h2>
+                <p>Hostelo Hub ("we," "us," "our," or "Company") operates the Hostelo Hub website and mobile application. This Privacy Policy governs our data practices and applies to all users of our Platform.</p>
+                <p>We are committed to protecting your personal information and ensuring transparency about how we handle your data. Please read this policy carefully to understand our privacy practices.</p>
+                <div class="terms-highlight">
+                    <strong>Important:</strong> By using Hostelo Hub, you consent to the collection and use of information as outlined in this Privacy Policy.
+                </div>
+            </div>
+
+            <!-- Article 2 -->
+            <div class="terms-article" id="information-collection">
+                <h2>2. Information We Collect</h2>
+                <h3>Personal Information Provided by You</h3>
+                <p>We collect information you voluntarily provide, including:</p>
+                <ul>
+                    <li><strong>Account Information:</strong> Name, email address, phone number, date of birth, profile picture</li>
+                    <li><strong>Booking Information:</strong> Check-in/check-out dates, hostel preferences, special requests</li>
+                    <li><strong>Payment Information:</strong> Credit/debit card details, UPI IDs, banking information (processed through secure payment gateways)</li>
+                    <li><strong>Contact Information:</strong> Address, city, postal code</li>
+                    <li><strong>Identity Verification:</strong> Government ID copies, educational institution details</li>
+                    <li><strong>Communication:</strong> Messages, support inquiries, feedback, and reviews</li>
+                </ul>
+                
+                <h3>Automatically Collected Information</h3>
+                <p>When you use Hostelo Hub, we automatically collect:</p>
+                <ul>
+                    <li><strong>Device Information:</strong> Device type, operating system, browser type, unique device identifiers</li>
+                    <li><strong>Usage Data:</strong> Pages visited, time spent, clicks, searches, booking history</li>
+                    <li><strong>Location Data:</strong> IP address, general geographic location (with your permission for mobile apps)</li>
+                    <li><strong>Cookies & Tracking:</strong> Session data, preferences, login information</li>
+                    <li><strong>Analytics:</strong> Interaction patterns, user behavior, engagement metrics</li>
+                </ul>
+
+                <h3>Information from Third Parties</h3>
+                <p>We may receive information about you from:</p>
+                <ul>
+                    <li>Hostel owners and managers</li>
+                    <li>Payment processors and financial institutions</li>
+                    <li>Social media platforms (if you link accounts)</li>
+                    <li>Other users who mention you in reviews or messages</li>
+                </ul>
+            </div>
+
+            <!-- Article 3 -->
+            <div class="terms-article" id="information-use">
+                <h2>3. How We Use Your Information</h2>
+                <p>We use the information collected for the following purposes:</p>
+                <h3>Primary Uses</h3>
+                <ul>
+                    <li>Processing and managing your bookings and payments</li>
+                    <li>Providing customer support and responding to inquiries</li>
+                    <li>Verifying your identity and preventing fraud</li>
+                    <li>Sending booking confirmations and updates</li>
+                    <li>Improving and personalizing your user experience</li>
+                </ul>
+                
+                <h3>Marketing & Communication</h3>
+                <ul>
+                    <li>Sending promotional offers and newsletters (with your consent)</li>
+                    <li>Notifying you about new hostels or features</li>
+                    <li>Conducting surveys and feedback campaigns</li>
+                    <li>Sending reminders about incomplete bookings</li>
+                </ul>
+
+                <h3>Analytics & Improvement</h3>
+                <ul>
+                    <li>Analyzing user behavior and platform usage patterns</li>
+                    <li>Developing new features and improving existing services</li>
+                    <li>Creating aggregated, de-identified statistics</li>
+                    <li>Optimizing website performance and user interface</li>
+                </ul>
+
+                <h3>Legal & Compliance</h3>
+                <ul>
+                    <li>Complying with legal obligations and regulations</li>
+                    <li>Enforcing our Terms of Service and other policies</li>
+                    <li>Protecting against fraud and security threats</li>
+                    <li>Responding to government requests and court orders</li>
+                </ul>
+            </div>
+
+            <!-- Article 4 -->
+            <div class="terms-article" id="information-sharing">
+                <h2>4. Information Sharing</h2>
+                <h3>Information Shared with Hostel Owners</h3>
+                <p>When you make a booking, we share your name, contact number, email address, check-in date, and special requests with the hostel owner to facilitate your stay.</p>
+
+                <h3>Service Providers</h3>
+                <p>We share information with trusted third parties who assist us in providing services:</p>
+                <ul>
+                    <li>Payment processors and financial institutions</li>
+                    <li>Email and SMS service providers</li>
+                    <li>Cloud hosting and data storage providers</li>
+                    <li>Analytics and marketing platforms</li>
+                </ul>
+
+                <h3>Legal Requirements</h3>
+                <p>We may disclose information when required by law, including:</p>
+                <ul>
+                    <li>Compliance with government requests and court orders</li>
+                    <li>Enforcement of legal rights and protection against illegal activities</li>
+                    <li>Response to subpoenas or investigative requests</li>
+                </ul>
+
+                <h3>Business Transfers</h3>
+                <p>In the event of a merger, acquisition, or bankruptcy, your information may be transferred as part of the transaction. We will provide notice of any such change.</p>
+
+                <div class="terms-highlight">
+                    <strong>No Sales:</strong> We do not sell your personal information to third parties for their marketing purposes.
+                </div>
+            </div>
+
+            <!-- Article 5 -->
+            <div class="terms-article" id="data-security">
+                <h2>5. Data Security</h2>
+                <p>We implement comprehensive security measures to protect your personal information:</p>
+                <h3>Technical Safeguards</h3>
+                <ul>
+                    <li>SSL/TLS encryption for data in transit</li>
+                    <li>Encrypted storage for sensitive information</li>
+                    <li>Firewalls and intrusion detection systems</li>
+                    <li>Regular security audits and vulnerability assessments</li>
+                    <li>Secure payment gateway compliance (PCI DSS)</li>
+                </ul>
+
+                <h3>Administrative Measures</h3>
+                <ul>
+                    <li>Access controls and role-based permissions</li>
+                    <li>Employee confidentiality agreements</li>
+                    <li>Data protection training for staff</li>
+                    <li>Incident response procedures</li>
+                </ul>
+
+                <div class="terms-highlight">
+                    <strong>No Guarantee:</strong> While we employ industry-standard security measures, no method of transmission over the Internet is 100% secure. We cannot guarantee absolute security of your information.
+                </div>
+            </div>
+
+            <!-- Article 6 -->
+            <div class="terms-article" id="cookies">
+                <h2>6. Cookies & Tracking Technologies</h2>
+                <h3>What Are Cookies?</h3>
+                <p>Cookies are small files stored on your device that contain information about your browsing activity. We use cookies to:</p>
+                <ul>
+                    <li>Remember your login credentials and preferences</li>
+                    <li>Track user engagement and behavior analytics</li>
+                    <li>Provide personalized content and recommendations</li>
+                    <li>Improve website performance and user experience</li>
+                </ul>
+
+                <h3>Types of Cookies We Use</h3>
+                <ul>
+                    <li><strong>Essential Cookies:</strong> Required for basic website functionality</li>
+                    <li><strong>Preference Cookies:</strong> Remember your settings and preferences</li>
+                    <li><strong>Analytics Cookies:</strong> Track user behavior for improvement</li>
+                    <li><strong>Marketing Cookies:</strong> Used for personalized advertising (with consent)</li>
+                </ul>
+
+                <h3>Managing Cookies</h3>
+                <p>You can control cookies through your browser settings. Most browsers allow you to refuse cookies or alert you when cookies are being sent. Note that disabling cookies may affect website functionality.</p>
+            </div>
+
+            <!-- Article 7 -->
+            <div class="terms-article" id="user-rights">
+                <h2>7. Your Rights</h2>
+                <p>You have the following rights regarding your personal information:</p>
+                <h3>Access & Portability</h3>
+                <p>You can request a copy of the personal information we hold about you in a portable format.</p>
+
+                <h3>Correction & Update</h3>
+                <p>You may update or correct your personal information through your account settings at any time.</p>
+
+                <h3>Deletion</h3>
+                <p>You can request deletion of your account and associated personal information, subject to legal and business retention requirements.</p>
+
+                <h3>Opt-Out</h3>
+                <p>You can opt-out of marketing communications by clicking the unsubscribe link in emails or adjusting notification preferences in your account.</p>
+
+                <h3>How to Exercise Your Rights</h3>
+                <p>To exercise any of these rights, contact us at privacy@hostelohub.com with your request. We will respond within 15 business days.</p>
+            </div>
+
+            <!-- Article 8 -->
+            <div class="terms-article" id="data-retention">
+                <h2>8. Data Retention</h2>
+                <p>We retain your personal information for as long as necessary to provide services and fulfill the purposes outlined in this Privacy Policy.</p>
+                <h3>Retention Periods</h3>
+                <ul>
+                    <li><strong>Active Accounts:</strong> Data retained while your account is active</li>
+                    <li><strong>Inactive Accounts:</strong> Data may be retained for up to 3 years after account closure</li>
+                    <li><strong>Transaction Records:</strong> Retained for 7 years for compliance and accounting purposes</li>
+                    <li><strong>Communications:</strong> Archived emails retained for 2 years</li>
+                    <li><strong>Analytics Data:</strong> Aggregated data retained indefinitely; individual-level data deleted after 1 year</li>
+                </ul>
+            </div>
+
+            <!-- Article 9 -->
+            <div class="terms-article" id="third-party">
+                <h2>9. Third-Party Links</h2>
+                <p>Hostelo Hub may contain links to third-party websites and applications. We are not responsible for the privacy practices of external sites. This Privacy Policy applies only to the Hostelo Hub Platform.</p>
+                <p>We recommend reviewing the privacy policies of any third-party sites before sharing your information.</p>
+            </div>
+
+            <!-- Article 10 -->
+            <div class="terms-article" id="children">
+                <h2>10. Children's Privacy</h2>
+                <p>Hostelo Hub is not intended for children under 18 years of age. We do not knowingly collect personal information from children.</p>
+                <p>If we become aware that we have collected information from a child, we will immediately delete such information and terminate the child's account.</p>
+                <p>Parents or guardians who believe their child has provided information to Hostelo Hub should contact us immediately at privacy@hostelohub.com.</p>
+            </div>
+
+            <!-- Article 11 -->
+            <div class="terms-article" id="contact-privacy">
+                <h2>11. Contact Us</h2>
+                <p>If you have questions, concerns, or requests regarding this Privacy Policy, please contact our Data Protection Officer:</p>
+                <div class="terms-contact">
+                    <h3>Hostelo Hub™ Privacy Team</h3>
+                    <p><i class="fas fa-envelope"></i> <a href="mailto:privacy@hostelohub.com">privacy@hostelohub.com</a></p>
+                    <p><i class="fas fa-phone"></i> <a href="tel:+911234567890">+91-1234-567-890</a></p>
+                    <p><i class="fas fa-map-marker-alt"></i> Hostelo Hub, India</p>
+                </div>
+                <p style="text-align: center; margin-top: 30px; color: #666;">Response time: 15 business days</p>
+            </div>
+
+            <!-- Updates Notice -->
+            <div class="terms-highlight" style="margin-top: 50px;">
+                <strong>Policy Updates:</strong> Hostelo Hub may update this Privacy Policy periodically. We will notify you of material changes by email or through a notice on our Platform. Your continued use of Hostelo Hub after updates indicates your acceptance of the revised Privacy Policy.
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="footer-col">
+                <div class="logo">
+                    <div class="logo-icon">🏠</div>
+                    <span class="logo-text">
+                        <span class="blue">Hostelo</span><span class="orange">Hub</span><sup>™</sup>
+                    </span>
+                </div>
+                <p>India's trusted hostel discovery platform for students. Find verified hostels in 200+ localities.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <a href="/">Home</a>
+                <a href="/about">About Us</a>
+                <a href="/privacy">Privacy Policy</a>
+                <a href="/terms">Terms of Service</a>
+            </div>
+            <div class="footer-col">
+                <h4>Contact Us</h4>
+                <a href="mailto:info@hostelohub.com"><i class="fas fa-envelope"></i> info@hostelohub.com</a>
+                <a href="tel:+911234567890"><i class="fas fa-phone"></i> +91-1234-567-890</a>
+                <div class="social-links">
+                    <a href="#" class="social-icon"><i class="fab fa-facebook"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 Hostelo Hub™. All rights reserved. | <a href="/privacy">Privacy Policy</a> | <a href="/terms">Terms of Service</a></p>
+        </div>
+    </footer>
+
+    <script>
+        // Menu Toggle
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.getElementById('navLinks');
+        
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('open');
+        });
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refer & Earn - Hostelo Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #F8F9FA;
+            color: #333;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 22px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .logo img {
+            width: 38px;
+            height: 38px;
+        }
+
+        .logo .blue { color: #2E5C8A; }
+        .logo .orange { color: #F7931E; }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #5F6368;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .icon-btn:hover {
+            background: #F8F9FA;
+            color: #F7931E;
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 25px;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            border-radius: 20px;
+            padding: 60px;
+            color: white;
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .hero-section::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -5%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .hero-title {
+            font-size: 42px;
+            font-weight: 800;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            opacity: 0.95;
+            max-width: 700px;
+            margin: 0 auto 30px;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        .hero-stat {
+            text-align: center;
+        }
+
+        .hero-stat-value {
+            font-size: 36px;
+            font-weight: 800;
+            display: block;
+        }
+
+        .hero-stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        /* Referral Code Section */
+        .referral-code-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #202124;
+            margin-bottom: 10px;
+        }
+
+        .section-subtitle {
+            font-size: 16px;
+            color: #5F6368;
+        }
+
+        .referral-code-box {
+            background: linear-gradient(135deg, #F7931E, #FF8C42);
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .code-label {
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            opacity: 0.95;
+        }
+
+        .code-display {
+            background: white;
+            color: #F7931E;
+            padding: 20px 30px;
+            border-radius: 12px;
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+            display: inline-block;
+            min-width: 250px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .share-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .share-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-copy {
+            background: white;
+            color: #F7931E;
+        }
+
+        .btn-copy:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255,255,255,0.3);
+        }
+
+        .btn-whatsapp {
+            background: #25D366;
+            color: white;
+        }
+
+        .btn-whatsapp:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(37,211,102,0.3);
+        }
+
+        .btn-share {
+            background: rgba(255,255,255,0.3);
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-share:hover {
+            background: white;
+            color: #F7931E;
+        }
+
+        /* How It Works */
+        .how-it-works {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .step-card {
+            text-align: center;
+            padding: 30px;
+            background: #F8F9FA;
+            border-radius: 15px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .step-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .step-number {
+            position: absolute;
+            top: -20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #F7931E, #FF8C42);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 800;
+            box-shadow: 0 4px 15px rgba(247,147,30,0.4);
+        }
+
+        .step-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #F7931E;
+        }
+
+        .step-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #202124;
+            margin-bottom: 10px;
+        }
+
+        .step-description {
+            font-size: 15px;
+            color: #5F6368;
+            line-height: 1.6;
+        }
+
+        /* Benefits Section */
+        .benefits-section {
+            /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
+            background-color: cornflowerblue;
+
+            border-radius: 20px;
+            padding: 50px 40px;
+            margin-bottom: 40px;
+            color: white;
+        }
+        .benefits-section .section-title,.section-subtitle {
+            color: white;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .benefit-card {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 25px;
+            border: 2px solid rgba(255,255,255,0.2);
+            transition: all 0.3s;
+        }
+
+        .benefit-card:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-3px);
+        }
+
+        .benefit-icon {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .benefit-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .benefit-description {
+            font-size: 14px;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        /* Referral Stats */
+        .referral-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #F7931E, #FF8C42);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 28px;
+            color: white;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: #202124;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 15px;
+            color: #5F6368;
+            font-weight: 600;
+        }
+
+        /* Referrals List */
+        .referrals-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 40px;
+        }
+
+        .referrals-table {
+            width: 100%;
+            margin-top: 25px;
+            border-collapse: separate;
+            border-spacing: 0 10px;
+        }
+
+        .referrals-table thead th {
+            background: #F8F9FA;
+            padding: 15px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 700;
+            color: #5F6368;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-radius: 8px;
+        }
+
+        .referrals-table tbody tr {
+            background: #F8F9FA;
+            transition: all 0.3s;
+        }
+
+        .referrals-table tbody tr:hover {
+            background: #FFF5EB;
+            transform: scale(1.01);
+        }
+
+        .referrals-table tbody td {
+            padding: 20px 15px;
+            font-size: 15px;
+            color: #202124;
+        }
+
+        .referrals-table tbody td:first-child {
+            border-radius: 8px 0 0 8px;
+        }
+
+        .referrals-table tbody td:last-child {
+            border-radius: 0 8px 8px 0;
+        }
+
+        .referral-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            margin-right: 12px;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-completed {
+            background: #E8F5E9;
+            color: #4CAF50;
+        }
+
+        .status-pending {
+            background: #FFF3E0;
+            color: #FF9800;
+        }
+
+        .earnings-amount {
+            font-size: 18px;
+            font-weight: 700;
+            color: #43e97b;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            color: #DDD;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            color: #5F6368;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #999;
+            margin-bottom: 20px;
+        }
+
+        /* FAQ Section */
+        .faq-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .faq-item {
+            margin-bottom: 20px;
+            border: 2px solid #F0F0F0;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .faq-item:hover {
+            border-color: #F7931E;
+        }
+
+        .faq-question {
+            padding: 20px 25px;
+            background: #F8F9FA;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            color: #202124;
+            transition: all 0.3s;
+        }
+
+        .faq-question:hover {
+            background: #FFF5EB;
+        }
+
+        .faq-question i {
+            color: #F7931E;
+            transition: transform 0.3s;
+        }
+
+        .faq-item.active .faq-question i {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            padding: 0 25px;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s;
+            color: #5F6368;
+            line-height: 1.7;
+        }
+
+        .faq-item.active .faq-answer {
+            padding: 20px 25px;
+            max-height: 500px;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #202124;
+            color: white;
+            padding: 18px 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            background: #43e97b;
+            color: #000;
+        }
+
+        .toast i {
+            font-size: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 40px 25px;
+            }
+
+            .hero-title {
+                font-size: 32px;
+            }
+
+            .hero-stats {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .referral-code-section,
+            .how-it-works,
+            .referrals-section,
+            .faq-section {
+                padding: 25px;
+            }
+
+            .code-display {
+                font-size: 28px;
+                letter-spacing: 2px;
+            }
+
+            .share-buttons {
+                flex-direction: column;
+            }
+
+            .share-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .referrals-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 25px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 25px;
+            color: #666;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: linear-gradient(90deg, rgba(247,147,30,0.1) 0%, transparent 100%);
+            color: #F7931E;
+            border-left-color: #F7931E;
+        }
+
+        .sidebar-menu a i {
+            font-size: 18px;
+            width: 20px;
+            text-align: center;
+        }
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="logo" onclick="window.location.href='/'">
+                <img src="/static/assets/logo_orange_min.png" alt="Logo">
+                <span><span class="blue">Hostelo</span><span class="orange">Hub</span><sup>™</sup></span>
+            </div>
+            
+            <div class="nav-actions">
+                <button class="icon-btn" onclick="window.location.href='/dashboard'">
+                    <i class="fas fa-home"></i>
+                </button>
+                <button class="icon-btn" onclick="window.location.href='/wallet'">
+                    <i class="fas fa-wallet"></i>
+                </button>
+                <div class="user-avatar" onclick="window.location.href='/profile'" id="userAvatar">U</div>
+            </div>
+        </div>
+    </nav>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/profile"><i class="fas fa-user"></i> My Profile</a></li>
+                <li><a href="/hostels"><i class="fas fa-search"></i> Search Hostels</a></li>
+                <li><a href="/bookings"><i class="fas fa-calendar-check"></i> My Bookings</a></li>
+                <li><a href="/wishlist"><i class="fas fa-heart"></i> Wishlist</a></li>
+                <li><a href="/wallet"><i class="fas fa-wallet"></i> Wallet & Cashback</a></li>
+                <li><a href="/referral" class="active"><i class="fas fa-gift"></i> Refer & Earn</a></li>
+                <li><a href="/settings"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </aside>
+        <!-- Main Container -->
+        <div class="container">
+            <!-- Hero Section -->
+            <section class="hero-section">
+                <div class="hero-content">
+                    <div class="hero-icon">🎁</div>
+                    <h1 class="hero-title">Refer Friends, Earn Rewards!</h1>
+                    <p class="hero-subtitle">
+                        Share your love for Hostelo Hub and earn ₹500 for every friend who books their first hostel. 
+                        Your friend also gets ₹500 cashback!
+                    </p>
+                    <div class="hero-stats">
+                        <div class="hero-stat">
+                            <span class="hero-stat-value" id="heroTotalReferrals">0</span>
+                            <span class="hero-stat-label">Total Referrals</span>
+                        </div>
+                        <div class="hero-stat">
+                            <span class="hero-stat-value">₹<span id="heroTotalEarnings">0</span></span>
+                            <span class="hero-stat-label">Total Earnings</span>
+                        </div>
+                        <div class="hero-stat">
+                            <span class="hero-stat-value" id="heroPendingReferrals">0</span>
+                            <span class="hero-stat-label">Pending</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Referral Code Section -->
+            <section class="referral-code-section">
+                <div class="section-header">
+                    <h2 class="section-title">Your Unique Referral Code</h2>
+                    <p class="section-subtitle">Share this code with your friends to earn rewards</p>
+                </div>
+
+                <div class="referral-code-box">
+                    <div class="code-label">Your Referral Code</div>
+                    <div class="code-display" id="referralCode">LOADING...</div>
+                    
+                    <div class="share-buttons">
+                        <button class="share-btn btn-copy" onclick="copyReferralCode()">
+                            <i class="fas fa-copy"></i>
+                            Copy Code
+                        </button>
+                        <button class="share-btn btn-whatsapp" onclick="shareOnWhatsApp()">
+                            <i class="fab fa-whatsapp"></i>
+                            Share on WhatsApp
+                        </button>
+                        <button class="share-btn btn-share" onclick="shareGeneric()">
+                            <i class="fas fa-share-alt"></i>
+                            Share More
+                        </button>
+                    </div>
+                </div>
+
+                <div style="text-align: center; color: #5F6368; font-size: 14px; margin-top: 20px;">
+                    <i class="fas fa-info-circle"></i> Share this code during registration to help your friends get instant cashback!
+                </div>
+            </section>
+
+            <!-- Stats Cards -->
+            <div class="referral-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-value" id="totalReferrals">0</div>
+                    <div class="stat-label">Total Referrals</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-value" id="successfulReferrals">0</div>
+                    <div class="stat-label">Successful Referrals</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-rupee-sign"></i>
+                    </div>
+                    <div class="stat-value">₹<span id="totalEarnings">0</span></div>
+                    <div class="stat-label">Total Earnings</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-value" id="pendingReferrals">0</div>
+                    <div class="stat-label">Pending Referrals</div>
+                </div>
+            </div>
+
+            <!-- How It Works -->
+            <section class="how-it-works">
+                <div class="section-header">
+                    <h2 class="section-title">How It Works</h2>
+                    <p class="section-subtitle">Start earning in 3 simple steps</p>
+                </div>
+
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <div class="step-number">1</div>
+                        <div class="step-icon">📤</div>
+                        <h3 class="step-title">Share Your Code</h3>
+                        <p class="step-description">
+                            Share your unique referral code with friends via WhatsApp, SMS, or social media
+                        </p>
+                    </div>
+
+                    <div class="step-card">
+                        <div class="step-number">2</div>
+                        <div class="step-icon">✍️</div>
+                        <h3 class="step-title">Friend Signs Up</h3>
+                        <p class="step-description">
+                            Your friend registers on Hostelo Hub using your referral code
+                        </p>
+                    </div>
+
+                    <div class="step-card">
+                        <div class="step-number">3</div>
+                        <div class="step-icon">🏠</div>
+                        <h3 class="step-title">Friend Books Hostel</h3>
+                        <p class="step-description">
+                            When your friend completes their first booking, both of you earn ₹500!
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Benefits Section -->
+            <section class="benefits-section">
+                <div class="section-header">
+                    <h2 class="section-title">Why Refer Friends?</h2>
+                    <p class="section-subtitle">Earn rewards while helping your friends find perfect hostels</p>
+                </div>
+
+                <div class="benefits-grid">
+                    <div class="benefit-card">
+                        <div class="benefit-icon">💰</div>
+                        <h3 class="benefit-title">Earn ₹500 Per Referral</h3>
+                        <p class="benefit-description">
+                            Get ₹500 credited to your wallet for each successful referral
+                        </p>
+                    </div>
+
+                    <div class="benefit-card">
+                        <div class="benefit-icon">🎉</div>
+                        <h3 class="benefit-title">Friends Get ₹500 Too</h3>
+                        <p class="benefit-description">
+                            Your friends receive ₹500 cashback on their first booking
+                        </p>
+                    </div>
+
+                    <div class="benefit-card">
+                        <div class="benefit-icon">♾️</div>
+                        <h3 class="benefit-title">Unlimited Referrals</h3>
+                        <p class="benefit-description">
+                            No limit on how many friends you can refer. More referrals = More earnings!
+                        </p>
+                    </div>
+
+                    <div class="benefit-card">
+                        <div class="benefit-icon">⚡</div>
+                        <h3 class="benefit-title">Instant Credit</h3>
+                        <p class="benefit-description">
+                            Earnings are instantly credited to your wallet after successful booking
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recent Referrals -->
+            <section class="referrals-section">
+                <div class="section-header">
+                    <h2 class="section-title">Your Referrals</h2>
+                    <p class="section-subtitle">Track all your referrals and earnings</p>
+                </div>
+
+                <div id="referralsTableContainer">
+                    <table class="referrals-table" id="referralsTable">
+                        <thead>
+                            <tr>
+                                <th>Friend</th>
+                                <th>Joined On</th>
+                                <th>Status</th>
+                                <th>Earnings</th>
+                            </tr>
+                        </thead>
+                        <tbody id="referralsTableBody">
+                            <!-- Loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- FAQ Section -->
+            <section class="faq-section">
+                <div class="section-header">
+                    <h2 class="section-title">Frequently Asked Questions</h2>
+                    <p class="section-subtitle">Everything you need to know about our referral program</p>
+                </div>
+
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            <span>How do I earn from referrals?</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            Share your unique referral code with friends. When they sign up using your code and complete their first hostel booking, you earn ₹500 cashback instantly credited to your wallet.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            <span>When will I receive my referral bonus?</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            Your referral bonus is credited immediately after your friend completes their first booking payment. You'll receive a notification once the amount is added to your wallet.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            <span>Is there a limit on referrals?</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            No! You can refer unlimited friends and earn ₹500 for each successful referral. The more friends you refer, the more you earn!
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            <span>Can I track my referrals?</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            Yes! In the "Wallet" section, you can see a detailed list of all your referrals, their status, and the earnings you've made from each.
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+        
+    <!-- Toast Notification -->
+    <div class="toast" id="toastNotification">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Referral code copied to clipboard!</span>
+    </div>
+    <script>
+        fetch('/api/referral/stats')
+        .then(response => response.json())
+        .then(userData => {
+            // Use the fetched data to populate the dashboard
+            // Populate user data
+            document.getElementById('userAvatar').innerText = userData.name.charAt(0).toUpperCase();
+            document.getElementById('referralCode').innerText = userData.referral_code
+            document.getElementById('heroTotalReferrals').innerText = userData.total_referrals;
+            document.getElementById('heroTotalEarnings').innerText = userData.total_earnings;
+            document.getElementById('heroPendingReferrals').innerText = userData.pending_referrals;
+            document.getElementById('totalReferrals').innerText = userData.total_referrals;
+            document.getElementById('successfulReferrals').innerText = userData.successful_referrals;
+            document.getElementById('totalEarnings').innerText = userData.total_earnings;
+            document.getElementById('pendingReferrals').innerText = userData.pending_referrals;
+            const referralsTableBody = document.getElementById('referralsTableBody');
+            if (userData.recent_referrals.length === 0) {
+                document.getElementById('referralsTableContainer').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🙁</div>
+                        <h3>No Referrals Yet</h3>
+                        <p>Start sharing your referral code to earn rewards!</p>
+                    </div>
+                `;
+            } else {
+                userData.recent_referrals.forEach(referral => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>
+                            <div class="referral-avatar">${referral.name.charAt(0).toUpperCase()}</div>
+                            ${referral.name}
+                        </td>
+                        <td>${new Date(referral.joined_at).toLocaleDateString()}</td>
+                        <td>
+                            <span class="status-badge ${referral.status === 'successful' ? 'status-completed' : 'status-pending'}">
+                                ${referral.status}
+                            </span>
+                        </td>
+                        <td class="earnings-amount">₹${referral.earnings}</td>
+                    `;
+                    referralsTableBody.appendChild(row);
+                });
+            } 
+        });
+
+          
+        // Copy referral code to clipboard
+        function copyReferralCode() {
+            const code = document.getElementById('referralCode').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                showToast("Referral code copied to clipboard!");
+            });
+        }
+        // Share on WhatsApp
+        function shareOnWhatsApp() {
+            const code = document.getElementById('referralCode').innerText;
+            const message = `Join Hostelo Hub using my referral code ${code} and get ₹500 cashback on your first hostel booking! Sign up here: https://hostelohub.com/signup`;
+            const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+        // Generic share
+        function shareGeneric() {
+            const code = document.getElementById('referralCode').innerText;
+            const message = `Join Hostelo Hub using my referral code ${code} and get ₹500 cashback on your first hostel booking! Sign up here: https://hostelohub.com/signup`;
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Hostelo Hub Referral',
+                    text: message,
+                    url: 'https://hostelohub.com/signup',
+                }).catch((error) => console.log('Error sharing', error));
+            } else {
+                showToast("Sharing not supported on this browser.");
+            }
+        }   
+        // Toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.innerText = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        // FAQ toggle
+        function toggleFAQ(element) {
+            element.parentElement.classList.toggle('active');
+        }
+    </script>
+</body>
+</html>

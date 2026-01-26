@@ -1,0 +1,702 @@
+<!-- filepath: c:\Users\Kshitij Pratap Singh\Desktop\HosteloHub\backend\templates\admin\hostel-detail.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hostel Details - Hostelo Hub Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #4F46E5; --primary-dark: #4338CA; --secondary: #10B981;
+            --danger: #EF4444; --warning: #F59E0B; --info: #3B82F6;
+            --dark: #1F2937; --light: #F9FAFB; --border: #E5E7EB;
+            --text-primary: #111827; --text-secondary: #6B7280;
+            --sidebar-width: 260px;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--light); color: var(--text-primary); }
+        
+        .sidebar {
+            position: fixed; left: 0; top: 0; width: var(--sidebar-width); height: 100vh;
+            background: white; border-right: 1px solid var(--border); overflow-y: auto; z-index: 1000;
+        }
+        .sidebar-header { padding: 24px 20px; border-bottom: 1px solid var(--border); }
+        .logo { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; color: var(--primary); }
+        .logo i { font-size: 28px; }
+        .nav-menu { padding: 20px 0; }
+        .nav-section { margin-bottom: 24px; }
+        .nav-section-title {
+            padding: 0 20px; font-size: 11px; font-weight: 600; text-transform: uppercase;
+            color: var(--text-secondary); letter-spacing: 0.5px; margin-bottom: 8px;
+        }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 12px 20px;
+            color: var(--text-secondary); text-decoration: none; transition: all 0.2s;
+            font-size: 14px; font-weight: 500;
+        }
+        .nav-item:hover { background: var(--light); color: var(--primary); }
+        .nav-item.active { background: #EEF2FF; color: var(--primary); border-right: 3px solid var(--primary); }
+        .nav-item i { width: 20px; text-align: center; }
+        
+        .main-content { margin-left: var(--sidebar-width); min-height: 100vh; }
+        .topbar {
+            background: white; border-bottom: 1px solid var(--border); padding: 16px 32px;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .search-bar { flex: 1; max-width: 500px; position: relative; }
+        .search-bar input {
+            width: 100%; padding: 10px 16px 10px 42px; border: 1px solid var(--border);
+            border-radius: 8px; font-size: 14px; transition: all 0.2s;
+        }
+        .search-bar input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+        .search-bar i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); }
+        .topbar-actions { display: flex; align-items: center; gap: 16px; }
+        .btn-icon {
+            width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--border);
+            background: white; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .btn-icon:hover { background: var(--light); }
+        .user-menu { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+        .user-menu:hover { background: var(--light); }
+        .user-avatar {
+            width: 36px; height: 36px; border-radius: 50%; background: var(--primary);
+            color: white; display: flex; align-items: center; justify-content: center; font-weight: 600;
+        }
+        .user-name { font-size: 14px; font-weight: 600; }
+        .user-role { font-size: 12px; color: var(--text-secondary); }
+        
+        .page-content { padding: 32px; }
+        .page-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 32px; gap: 16px;
+        }
+        .back-btn {
+            display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px;
+            background: white; border: 1px solid var(--border); border-radius: 8px;
+            color: var(--text-primary); text-decoration: none; font-weight: 500;
+            transition: all 0.2s; cursor: pointer;
+        }
+        .back-btn:hover { background: var(--light); }
+        .page-title { font-size: 28px; font-weight: 700; }
+        .page-subtitle { color: var(--text-secondary); font-size: 14px; margin-top: 4px; }
+        
+        .action-buttons { display: flex; gap: 12px; }
+        .btn {
+            padding: 10px 20px; border-radius: 8px; border: none; font-size: 14px;
+            font-weight: 500; cursor: pointer; transition: all 0.2s;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary { background: var(--secondary); color: white; }
+        .btn-secondary:hover { opacity: 0.9; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { opacity: 0.9; }
+        .btn-outline { background: white; border: 1px solid var(--border); color: var(--text-primary); }
+        .btn-outline:hover { background: var(--light); }
+        
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 24px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 24px; }
+        
+        .card {
+            background: white; padding: 24px; border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        .card-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+        .card-subtitle { font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; }
+        
+        .info-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+        .info-row:last-child { border-bottom: none; }
+        .info-label { color: var(--text-secondary); font-size: 14px; font-weight: 500; }
+        .info-value { font-size: 14px; font-weight: 600; }
+        
+        .stat-card {
+            background: white; padding: 20px; border-radius: 12px;
+            border: 1px solid var(--border); text-align: center;
+        }
+        .stat-label { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+        .stat-value { font-size: 28px; font-weight: 700; color: var(--primary); }
+        
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+        .gallery-item {
+            width: 100%; aspect-ratio: 1; border-radius: 8px;
+            border: 1px solid var(--border); overflow: hidden; background: var(--light);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+        .gallery-item.placeholder { color: var(--text-secondary); }
+        
+        .badge {
+            display: inline-flex; padding: 4px 12px; border-radius: 12px;
+            font-size: 11px; font-weight: 600;
+        }
+        .badge-success { background: #D1FAE5; color: var(--secondary); }
+        .badge-danger { background: #FEE2E2; color: var(--danger); }
+        .badge-info { background: #DBEAFE; color: var(--info); }
+        .badge-warning { background: #FEF3C7; color: var(--warning); }
+        
+        .toggle-switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background: #D1D5DB; border-radius: 26px; transition: 0.3s;
+        }
+        .toggle-slider:before {
+            position: absolute; content: ""; height: 20px; width: 20px;
+            left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s;
+        }
+        input:checked + .toggle-slider { background: var(--secondary); }
+        input:checked + .toggle-slider:before { transform: translateX(24px); }
+        
+        .table-card { background: white; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; }
+        .table-header {
+            padding: 20px 24px; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .table-title { font-size: 16px; font-weight: 600; }
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: var(--light); }
+        th {
+            padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 600;
+            text-transform: uppercase; color: var(--text-secondary);
+        }
+        td { padding: 16px 24px; border-top: 1px solid var(--border); font-size: 14px; }
+        tbody tr:hover { background: var(--light); }
+        
+        .empty-state {
+            text-align: center; padding: 40px 20px; color: var(--text-secondary);
+        }
+        .empty-state i { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+        
+        .toast {
+            position: fixed; bottom: 24px; right: 24px; padding: 16px 20px;
+            border-radius: 8px; color: white; font-weight: 500; z-index: 3000;
+            animation: slideInUp 0.3s;
+        }
+        @keyframes slideInUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .toast.success { background: var(--secondary); }
+        .toast.error { background: var(--danger); }
+        .toast.info { background: var(--info); }
+        
+        .loading { opacity: 0.6; pointer-events: none; }
+        
+        @media (max-width: 1024px) {
+            .sidebar { transform: translateX(-100%); }
+            .main-content { margin-left: 0; }
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .action-buttons { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-building"></i>
+                <span>Hostelo Hub</span>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <div class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <a href="/admin/dashboard" class="nav-item">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/admin/analytics" class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Analytics</span>
+                </a>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">Management</div>
+                <a href="/admin/hostels" class="nav-item active">
+                    <i class="fas fa-hotel"></i>
+                    <span>Hostels</span>
+                </a>
+                <a href="/admin/bookings" class="nav-item">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Bookings</span>
+                </a>
+                <a href="/admin/students" class="nav-item">
+                    <i class="fas fa-users"></i>
+                    <span>Students</span>
+                </a>
+                <a href="/admin/reviews" class="nav-item">
+                    <i class="fas fa-star"></i>
+                    <span>Reviews</span>
+                </a>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">Configuration</div>
+                <a href="/admin/settings" class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="page-content">
+            <div class="page-header">
+                <div style="flex: 1;">
+                    <a href="/admin/hostels" class="back-btn">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Hostels
+                    </a>
+                    <h1 class="page-title" id="hostel-name" style="margin-top: 16px;">Loading...</h1>
+                    <p class="page-subtitle" id="hostel-subtitle">Please wait...</p>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-outline" onclick="editHostel()">
+                        <i class="fas fa-edit"></i>
+                        Edit
+                    </button>
+                    <button class="btn btn-outline" onclick="toggleFeatured()">
+                        <i class="fas fa-star"></i>
+                        <span id="featured-btn-text">Feature</span>
+                    </button>
+                    <button class="btn btn-outline" onclick="toggleVerified()">
+                        <i class="fas fa-check-circle"></i>
+                        <span id="verified-btn-text">Verify</span>
+                    </button>
+                    <button class="btn btn-danger" onclick="deactivateHostel()">
+                        <i class="fas fa-ban"></i>
+                        Deactivate
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="grid-3">
+                <div class="stat-card">
+                    <div class="stat-label">Total Revenue</div>
+                    <div class="stat-value" id="total-revenue">₹0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Bookings</div>
+                    <div class="stat-value" id="total-bookings">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Avg Rating</div>
+                    <div class="stat-value" id="avg-rating">0/5</div>
+                </div>
+            </div>
+
+            <!-- Basic Information -->
+            <div class="grid-2">
+                <div class="card">
+                    <h3 class="card-title">Basic Information</h3>
+                    <div class="info-row">
+                        <span class="info-label">Hostel Name</span>
+                        <span class="info-value" id="info-name">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">City</span>
+                        <span class="info-value" id="info-city">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Locality</span>
+                        <span class="info-value" id="info-locality">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Type</span>
+                        <span class="info-value" id="info-type">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Address</span>
+                        <span class="info-value" id="info-address">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Phone</span>
+                        <span class="info-value" id="info-phone">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Email</span>
+                        <span class="info-value" id="info-email">-</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">Accommodation Details</h3>
+                    <div class="info-row">
+                        <span class="info-label">Total Capacity</span>
+                        <span class="info-value" id="info-capacity">0</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Available Rooms</span>
+                        <span class="info-value" id="info-vacancy">0</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Occupied Rooms</span>
+                        <span class="info-value" id="info-occupied">0</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Monthly Rent</span>
+                        <span class="info-value" id="info-rent">₹0</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Status</span>
+                        <span class="info-value" id="info-status">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Verified</span>
+                        <span class="info-value" id="info-verified">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Featured</span>
+                        <span class="info-value" id="info-featured">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Owner Information -->
+            <div class="card">
+                <h3 class="card-title">Owner Information</h3>
+                <div id="owner-details">
+                    <div class="empty-state">
+                        <i class="fas fa-info-circle"></i>
+                        <p>No owner information available</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Amenities -->
+            <div class="card">
+                <h3 class="card-title">Amenities</h3>
+                <div id="amenities-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px;">
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <i class="fas fa-info-circle"></i>
+                        <p>No amenities listed</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gallery -->
+            <div class="card">
+                <h3 class="card-title">Gallery</h3>
+                <div class="gallery-grid" id="gallery-grid">
+                    <div class="gallery-item placeholder">
+                        <i class="fas fa-image"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hostel Rules -->
+            <div class="card">
+                <h3 class="card-title">Rules</h3>
+                <div id="rules-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;">
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <i class="fas fa-info-circle"></i>
+                        <p>No rules listed</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Bookings -->
+            <div class="table-card">
+                <div class="table-header">
+                    <h3 class="table-title">Recent Bookings</h3>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Student</th>
+                            <th>Booking Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookings-body">
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 40px;">
+                                <div class="empty-state">
+                                    <i class="fas fa-calendar"></i>
+                                    <p>No bookings yet</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Recent Reviews -->
+            <div class="table-card">
+                <div class="table-header">
+                    <h3 class="table-title">Recent Reviews</h3>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Rating</th>
+                            <th>Review</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reviews-body">
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 40px;">
+                                <div class="empty-state">
+                                    <i class="fas fa-star"></i>
+                                    <p>No reviews yet</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let hostelId = null;
+        let hostelData = null;
+
+        // Get hostel ID from URL
+        document.addEventListener('DOMContentLoaded', () => {
+            const pathParts = window.location.pathname.split('/');
+            hostelId = parseInt(pathParts[pathParts.length - 2]);
+            
+            if (hostelId) {
+                loadHostelDetails();
+            } else {
+                showToast('Invalid hostel ID', 'error');
+                setTimeout(() => window.location.href = '/admin/hostels', 2000);
+            }
+        });
+
+        async function loadHostelDetails() {
+            try {
+                const response = await fetch(`/admin/api/hostels/${hostelId}`);
+                if (!response.ok) throw new Error('Failed to load');
+                
+                hostelData = await response.json();
+                renderHostelDetails();
+                loadBookings();
+                loadReviews();
+            } catch (error) {
+                console.error('Error loading hostel:', error);
+                showToast('Error loading hostel details', 'error');
+            }
+        }
+
+        function renderHostelDetails() {
+            const hostel = hostelData.hostel;
+            const owner = hostelData.owner_details[0];
+
+            // Header
+            document.getElementById('hostel-name').textContent = hostel.name;
+            document.getElementById('hostel-subtitle').textContent = `${hostel.city}, ${hostel.locality}`;
+
+            // Update button states
+            document.getElementById('featured-btn-text').textContent = hostel.is_featured ? 'Unfeature' : 'Feature';
+            document.getElementById('verified-btn-text').textContent = hostel.is_verified ? 'Unverify' : 'Verify';
+
+            // Stats
+            document.getElementById('total-revenue').textContent = `₹${hostelData.total_revenue.toLocaleString()}`;
+            document.getElementById('total-bookings').textContent = hostelData.booking_count;
+            const rating = hostel.rating_avg ? hostel.rating_avg.toFixed(1) : '0';
+            document.getElementById('avg-rating').textContent = `${rating}/5`;
+
+            // Basic Info
+            document.getElementById('info-name').textContent = hostel.name;
+            document.getElementById('info-city').textContent = hostel.city;
+            document.getElementById('info-locality').textContent = hostel.locality || 'N/A';
+            document.getElementById('info-type').textContent = hostel.hostel_type || 'N/A';
+            document.getElementById('info-address').textContent = hostel.address || 'N/A';
+            document.getElementById('info-phone').textContent = owner.owner_phone || 'N/A';
+            document.getElementById('info-email').textContent = owner.owner_email || 'N/A';
+
+            // Accommodation
+            document.getElementById('info-capacity').textContent = hostel.total_capacity || '0';
+            document.getElementById('info-vacancy').textContent = hostel.vacancy || '0';
+            document.getElementById('info-occupied').textContent = (hostel.total_capacity - hostel.vacancy) || '0';
+            document.getElementById('info-rent').textContent = `₹${(hostel.rent_amount / 100 || 0).toLocaleString()}`;
+            document.getElementById('info-status').innerHTML = `<span class="badge badge-${hostel.is_active ? 'success' : 'danger'}">${hostel.is_active ? 'Active' : 'Inactive'}</span>`;
+            document.getElementById('info-verified').innerHTML = `<span class="badge badge-${hostel.is_verified ? 'success' : 'warning'}">${hostel.is_verified ? 'Verified' : 'Unverified'}</span>`;
+            document.getElementById('info-featured').innerHTML = `<span class="badge badge-${hostel.is_featured ? 'info' : 'warning'}">${hostel.is_featured ? 'Featured' : 'Not Featured'}</span>`;
+
+            // Owner Details
+            if (owner) {
+                document.getElementById('owner-details').innerHTML = `
+                    <div class="info-row">
+                        <span class="info-label">Name</span>
+                        <span class="info-value">${owner.owner_name}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Email</span>
+                        <span class="info-value">${owner.owner_email}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Phone</span>
+                        <span class="info-value">${owner.owner_phone}</span>
+                    </div>
+                `;
+            }
+
+            // Amenities
+            if (hostel.facilities && hostel.facilities.length > 0) {
+                document.getElementById('amenities-list').innerHTML = hostel.facilities
+                    .map(a => `<div style="padding: 12px; border: 1px solid var(--border); border-radius: 8px; text-align: center;">
+                        <p style="color: var(--secondary); margin-bottom: 8px;">${a.icon}</p>
+                        <p style="font-size: 14px; margin-top: 8px;">${a.name}</p>
+                    </div>`)
+                    .join('');
+            }
+
+            // Gallery
+            if (hostel.photos && hostel.photos.length > 0) {
+                document.getElementById('gallery-grid').innerHTML = hostel.photos
+                    .map(img => `<div class="gallery-item"><img src="${img}" alt="Hostel image"></div>`)
+                    .join('');
+            }
+
+            //Rules
+            if (hostel.rules && hostel.rules.length > 0) {
+                document.getElementById('rules-list').innerHTML = hostel.rules
+                    .map(r => `<div style="padding: 12px; border: 1px solid var(--border); border-radius: 8px;">${r}</div>`)
+                    .join('');
+            }
+        }
+
+        async function loadBookings() {
+            try {
+                if (hostelData.recent_bookings && hostelData.recent_bookings.length > 0) {
+                    const tbody = document.getElementById('bookings-body');
+                    tbody.innerHTML = hostelData.recent_bookings.map(b => `
+                        <tr>
+                            <td><strong>#${b.id}</strong></td>
+                            <td>${b.student_name || 'N/A'}</td>
+                            <td>${new Date(b.booking_date).toLocaleDateString()}</td>
+                            <td>₹${(b.booking_amount || 0).toLocaleString()}</td>
+                            <td><span class="badge badge-${getStatusBadge(b.booking_status)}">${b.booking_status}</span></td>
+                            <td><a href="/admin/bookings/${b.id}" style="color: var(--primary); text-decoration: none; cursor: pointer;"><i class="fas fa-eye"></i></a></td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading bookings:', error);
+            }
+        }
+
+        async function loadReviews() {
+            try {
+                if (hostelData.recent_reviews && hostelData.recent_reviews.length > 0) {
+                    const tbody = document.getElementById('reviews-body');
+                    tbody.innerHTML = hostelData.recent_reviews.map(r => `
+                        <tr>
+                            <td>${r.student_name || 'Anonymous'}</td>
+                            <td><strong>${r.rating}/5</strong> <i class="fas fa-star" style="color: var(--warning);"></i></td>
+                            <td>${(r.review_text || 'N/A').substring(0, 50)}...</td>
+                            <td><span class="badge badge-${r.is_approved ? 'success' : 'warning'}">${r.is_approved ? 'Approved' : 'Pending'}</span></td>
+                            <td>${new Date(r.created_at).toLocaleDateString()}</td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading reviews:', error);
+            }
+        }
+
+        function getStatusBadge(status) {
+            const badges = {
+                'pending': 'warning',
+                'confirmed': 'info',
+                'completed': 'success',
+                'cancelled': 'danger'
+            };
+            return badges[status] || 'info';
+        }
+
+        async function toggleFeatured() {
+            try {
+                const newValue = !hostelData.hostel.is_featured;
+                const response = await fetch(`/admin/api/hostels/${hostelId}/toggle-featured`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ value: newValue })
+                });
+
+                if (response.ok) {
+                    hostelData.hostel.is_featured = newValue;
+                    renderHostelDetails();
+                    showToast(`Hostel ${newValue ? 'featured' : 'unfeatured'} successfully`, 'success');
+                } else {
+                    throw new Error('Failed');
+                }
+            } catch (error) {
+                console.error('Error toggling featured:', error);
+                showToast('Error updating hostel', 'error');
+            }
+        }
+
+        async function toggleVerified() {
+            try {
+                const newValue = !hostelData.hostel.is_verified;
+                const response = await fetch(`/admin/api/hostels/${hostelId}/toggle-verified`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ value: newValue })
+                });
+
+                if (response.ok) {
+                    hostelData.hostel.is_verified = newValue;
+                    renderHostelDetails();
+                    showToast(`Hostel ${newValue ? 'verified' : 'unverified'} successfully`, 'success');
+                } else {
+                    throw new Error('Failed');
+                }
+            } catch (error) {
+                console.error('Error toggling verified:', error);
+                showToast('Error updating hostel', 'error');
+            }
+        }
+
+        function editHostel() {
+            window.location.href = `/admin/hostels/${hostelId}/edit`;
+        }
+
+        async function deactivateHostel() {
+            if (!confirm('Deactivate this hostel? It will not be visible to students.')) return;
+            
+            try {
+                const response = await fetch(`/admin/api/hostels/${hostelId}/deactivate`, {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    showToast('Hostel deactivated successfully', 'success');
+                    setTimeout(() => window.location.href = '/admin/hostels', 1500);
+                } else {
+                    throw new Error('Failed');
+                }
+            } catch (error) {
+                console.error('Error deactivating:', error);
+                showToast('Error deactivating hostel', 'error');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideInUp 0.3s reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

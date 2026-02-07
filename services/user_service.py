@@ -8,8 +8,8 @@ from datetime import datetime, timedelta
 from models import (
     db, Student, OTP, SavedLocation, Hostel, HostelFacility, HostelRule,
     HostelPhoto, Booking, Transaction, Wallet, WalletTransaction,
-    Wishlist, Review, Notification, City, Locality, ReferralConfig,
-    Offer, OfferUsage, SearchQuery, HostelView, HostelLocationMap,
+    Wishlist, Review, Notification, City, Locality, ReferralConfig,HostelOwner,
+    Offer, OfferUsage, SearchQuery, HostelView, HostelLocationMap,HostelOwnerMap,
     rupees_to_paise, paise_to_rupees, generate_otp, generate_referral_code
 )
 from models import Offer, OfferUsage
@@ -17,20 +17,19 @@ from models import Offer, OfferUsage
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-import random
-import string
 import razorpay
+from email.mime.text import MIMEText
+from email.utils import formataddr
+from config import *
 
-MSG91_API_KEY = "487761AL7jB5BO96964bea5P1"
-RAZORPAY_KEY_ID = "rzp_test_S45sPKBhvhh51c"
-RAZORPAY_KEY_SECRET = "CZTmQcez3Fz3Kt035Q7owo19"
+RAZORPAY_KEY_ID = get_razorpay_id()
+RAZORPAY_KEY_SECRET = get_razorpay_secret()
 
-BREVO_SMTP_KEY = "xsmtpsib-09bb2a10f3c1544a949cb87b7f150519d666b14f1be4c68f25786a84cf8f6ae2-oyEY7JrliHjILTGv"
-BREVO_SMTP_SERVER = "smtp-relay.brevo.com"
-BREVO_SMTP_PORT = 587
-BREVO_LOGIN = "8f927b001@smtp-brevo.com"
-BREVO_LOGIN = "8f927b001@smtp-brevo.com"
-FROM_EMAIL = "Rishabh27@outlook.in"
+BREVO_SMTP_KEY = get_smtp_key()
+BREVO_SMTP_SERVER = get_smtp_server()
+BREVO_SMTP_PORT = get_smtp_port()
+FROM_EMAIL = BREVO_LOGIN = get_smtp_email()
+
 
 client = razorpay.Client(
     auth=(RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET)
@@ -136,28 +135,59 @@ def verify_otp_and_login(phone, otp_code):
     }
 
 
+# def send_email(to_email, subject, text_content=None, html_content=None):
+#     "send promotional/informational email to students"
+#     try:
+#         message = MIMEMultipart("alternative")
+#         message["Subject"] = subject
+#         message["From"] = FROM_EMAIL
+#         message["To"] = to_email
+        
+#         if text_content:
+#             message.attach(MIMEText(text_content, "plain"))
+#         if html_content:
+#             message.attach(MIMEText(html_content, "html"))
+        
+#         with smtplib.SMTP_SSL(BREVO_SMTP_SERVER, BREVO_SMTP_PORT) as server:
+#             server.starttls()
+#             server.login(BREVO_LOGIN, BREVO_SMTP_KEY)
+#             server.sendmail(FROM_EMAIL, to_email, message.as_string())
+        
+#         return {'success': True, 'message': 'Email sent successfully'}
+#     except Exception as e:
+#         print(f"Email sending failed: {str(e)}")
+#         return {'success': False, 'error': str(e)}
+
+
 def send_email(to_email, subject, text_content=None, html_content=None):
-    "send promotional/informational email to students"
+    """Send promotional/informational email to students"""
     try:
         message = MIMEMultipart("alternative")
         message["Subject"] = subject
-        message["From"] = FROM_EMAIL
-        message["To"] = to_email
         
+        # Named sender (recommended)
+        message["From"] = formataddr(("HosteloHub", FROM_EMAIL))
+        message["To"] = to_email
+
         if text_content:
             message.attach(MIMEText(text_content, "plain"))
         if html_content:
             message.attach(MIMEText(html_content, "html"))
-        
-        with smtplib.SMTP(BREVO_SMTP_SERVER, BREVO_SMTP_PORT) as server:
-            server.starttls()
+
+        # SSL connection (NO starttls here)
+        with smtplib.SMTP_SSL(BREVO_SMTP_SERVER, BREVO_SMTP_PORT) as server:
             server.login(BREVO_LOGIN, BREVO_SMTP_KEY)
-            server.sendmail(FROM_EMAIL, to_email, message.as_string())
-        
-        return {'success': True, 'message': 'Email sent successfully'}
+            server.sendmail(
+                FROM_EMAIL,
+                to_email,
+                message.as_string()
+            )
+
+        return {"success": True, "message": "Email sent successfully"}
+
     except Exception as e:
         print(f"Email sending failed: {str(e)}")
-        return {'success': False, 'error': str(e)}
+        return {"success": False, "error": str(e)}
 
 def complete_student_profile(student_id, name, email=None, city=None, 
                             locality=None, pincode=None, coaching_institute=None,
@@ -177,6 +207,41 @@ def complete_student_profile(student_id, name, email=None, city=None,
         referrer = Student.query.filter_by(referral_code=referred_by_code).first()
         if referrer and referrer.id != student_id:
             student.referred_by_code = referred_by_code
+            # Create wallet transaction for referral bonus
+            if is_referral_enabled():
+                referee_bonus = int(get_referral_bonus())
+                referrer_bonus = int(get_referee_bonus())
+                
+                # Update student (referee) wallet balance
+                student.wallet.balance += referee_bonus
+                student.wallet.total_earned += referee_bonus
+                
+                referral_wallet_transaction = WalletTransaction(
+                    wallet_id=student.wallet.id,
+                    amount=referee_bonus,
+                    transaction_type='credit',
+                    reason='referral_bonus',
+                    description='Referral bonus',
+                    reference_id=student.referral_code,
+                    balance_after=student.wallet.balance
+                )
+                
+                # Update referrer wallet balance
+                referrer.wallet.balance += referrer_bonus
+                referrer.wallet.total_earned += referrer_bonus
+                
+                referrer_wallet_transaction = WalletTransaction(
+                    wallet_id=referrer.wallet.id,
+                    amount=referrer_bonus,
+                    transaction_type='credit',
+                    reason='referral_bonus',
+                    description=f'Referral bonus for new user {student.name}',
+                    reference_id=student.referral_code,
+                    balance_after=referrer.wallet.balance
+                )
+
+                db.session.add(referral_wallet_transaction)
+                db.session.add(referrer_wallet_transaction)
     
     db.session.commit()
 
@@ -587,10 +652,14 @@ def get_booking_details(booking_id, student_id):
     
     if not booking:
         return {'success': False, 'error': 'Booking not found'}
-    
+    Realowner = None
+    if booking.booking_status == 'confirmed':
+        owner = HostelOwnerMap.query.filter_by(hostel_id=booking.hostel.id, is_primary=True).first()
+        Realowner = HostelOwner.query.filter_by(id=owner.owner_id).first()
     return {
         'success': True,
-        'booking': booking.to_dict()
+        'booking': booking.to_dict(),
+        'owner':Realowner.to_dict() if Realowner else None,
     }
 
 def create_booking(student_id, hostel_id, check_in_date, check_out_date=None, 
@@ -657,18 +726,89 @@ def create_booking(student_id, hostel_id, check_in_date, check_out_date=None,
         'discount_applied': paise_to_rupees(discount)
     }
 
+def reserve_booking(student_id, hostel_id, check_in_date, check_out_date=None, 
+                  advance_amount=None, offer_code=None):
+    """Create a new booking"""
+    student = Student.query.get_or_404(student_id)
+    hostel = Hostel.query.filter_by(id=hostel_id, is_active=True).first()
+    
+    if not hostel:
+        return {'success': False, 'error': 'Hostel not found or inactive'}
+    
+    # Check vacancy
+    if hostel.vacancy <= 0:
+        return {'success': False, 'error': 'No vacancy available'}
+    
+    # Calculate booking amount
+    booking_amount = hostel.rent_amount + hostel.security_deposit
+    discount = 0
+    
+    # Apply offer code if provided
+    if offer_code:
+        offer_result = apply_offer_code(student_id, offer_code, booking_amount)
+        if offer_result['success']:
+            discount = offer_result['discount']
+            booking_amount -= discount
+    
+    # Set advance amount (default to full rent if not specified)
+    if advance_amount is None:
+        advance_amount = booking_amount
+    else:
+        advance_amount = rupees_to_paise(advance_amount)
+    
+    # Create booking
+    booking = Booking(
+        student_id=student_id,
+        hostel_id=hostel_id,
+        booking_status='reserved',
+        booking_date=datetime.utcnow(),
+        check_in_date=check_in_date,
+        check_out_date=check_out_date,
+        booking_amount=booking_amount,
+        advance_paid=0,  # Will be updated after payment
+        remaining_amount=booking_amount
+    )
+    
+    db.session.add(booking)
+    db.session.commit()
+    
+    # Create notification
+    notification = Notification(
+        student_id=student_id,
+        title='Booking Reserved',
+        message=f'Your booking for {hostel.name} has been Reserved. Please visit the hostel to complete payment.',
+        notification_type='booking',
+        reference_id=booking.booking_uuid
+    )
+    db.session.add(notification)
+    db.session.commit()
+    
+    return {
+        'success': True,
+        'booking': booking.to_dict(),
+        'payment_amount': paise_to_rupees(advance_amount),
+        'discount_applied': paise_to_rupees(discount)
+    }
 
-def initiate_payment(booking_id, payment_method='razorpay'):
+def initiate_payment(booking_id, payment_method='razorpay',useWallet=False):
     """Initiate payment for booking"""
     booking = Booking.query.get_or_404(booking_id)
-    
-    if booking.booking_status != 'pending':
+    wallet = Wallet.query.filter_by(student_id = booking.student_id).first()
+    print(useWallet)
+    if booking.booking_status not in ['pending','reserved']:
         return {'success': False, 'error': 'Booking is not in pending status'}
     #create razorpayment order
     order_id = None
+    discount = 0
+    netAmount = booking.advance_paid if booking.advance_paid > 0 else booking.booking_amount
+    if useWallet and wallet.balance:
+        discount += wallet.balance
+        if discount > netAmount:
+            discount=netAmount
+
     if payment_method=='razorpay':
         razorpay_order = client.order.create({
-            "amount": booking.advance_paid if booking.advance_paid > 0 else booking.booking_amount,
+            "amount": netAmount - discount,
             "currency": "INR",
             "payment_capture": '1'
         })
@@ -677,16 +817,27 @@ def initiate_payment(booking_id, payment_method='razorpay'):
     transaction = Transaction(
         payment_gateway=payment_method,
         payment_gateway_id=order_id,
-        amount=booking.advance_paid if booking.advance_paid > 0 else booking.booking_amount,
+        amount=netAmount - discount,
         currency='INR',
         status='pending'
     )
-    
     db.session.add(transaction)
     db.session.flush()
     
     # Link transaction to booking
     booking.transaction_id = transaction.id
+    
+    if useWallet:
+        walletTransaction = WalletTransaction(
+            wallet_id=wallet.id,
+            amount=discount,
+            transaction_type='pending',
+            reason='Booking towards '+booking.hostel.name,
+            description='First booking cashback',
+            reference_id=transaction.transaction_uuid,
+            balance_after=wallet.balance-discount,
+        )
+        db.session.add(walletTransaction)
     db.session.commit()
     
     return {
@@ -707,6 +858,7 @@ def confirm_payment(transaction_uuid,
                     payment_method='razorpay'):
     """Confirm payment completion"""
     transaction = Transaction.query.filter_by(transaction_uuid=transaction_uuid).first()
+    walletTransaction = WalletTransaction.query.filter_by(reference_id=transaction_uuid).first()
     if not transaction:
         return {'success': False, 'error': 'Transaction not found'}
     
@@ -729,8 +881,11 @@ def confirm_payment(transaction_uuid,
     transaction.payment_method = payment_method
     transaction.verified_at = datetime.utcnow()
     transaction.payment_details = payment_gateway_signature
-
-    
+    if walletTransaction:
+        walletTransaction.transaction_type = 'debit'
+        wallet = Wallet.query.filter_by(id=walletTransaction.wallet_id).first()
+        wallet.balance = walletTransaction.balance_after
+        wallet.total_spent += walletTransaction.amount
     # Update booking
     booking = Booking.query.filter_by(transaction_id=transaction.id).first()
     if booking:
@@ -809,7 +964,11 @@ def cancel_booking_by_student(booking_id, student_id, reason):
         return {'success': False, 'error': 'Booking cannot be cancelled'}
     
     old_status = booking.booking_status
-    booking.booking_status = 'Cancellation Requested'
+    if old_status == 'confirmed' or old_status == 'completed':
+        new_status = 'Cancellation Requested'
+    else:
+        new_status = 'cancelled'
+    booking.booking_status = new_status
     booking.cancellation_reason = reason
     booking.cancelled_at = datetime.utcnow()
     # Restore vacancy if was confirmed
@@ -817,13 +976,13 @@ def cancel_booking_by_student(booking_id, student_id, reason):
         booking.hostel.vacancy += 1
     
     # send confirmation email
-    send_email(booking.student.email, "Booking Cancellation Requested",
-                text_content=f"Hello {booking.student.name},\n\nYour cancellation request for booking ID {booking.booking_uuid} has been received. We will process it shortly.\n\nRegards,\nHostelo Hub Team",
+    send_email(booking.student.email, "Booking "+new_status,
+                text_content=f"Hello {booking.student.name},\n\nYour cancellation request for booking ID #{booking.id} has been received. We will process it shortly.\n\nRegards,\nHostelo Hub Team",
                 html_content=f"""
                 <html>
                 <body>
                       <h2>Hello {booking.student.name},</h2>
-                      <p>Your cancellation request for booking ID {booking.booking_uuid} has been received. We will process it shortly.</p>
+                      <p>Your cancellation request for booking ID #{booking.id} has been received. We will process it shortly.</p>
                       <br>
                       <p>Regards,<br>Hostelo Hub Team</p>
                 </body>
@@ -847,7 +1006,7 @@ def submit_review(student_id, hostel_id, rating, review_text,
     completed_booking = Booking.query.filter_by(
         student_id=student_id,
         hostel_id=hostel_id,
-        booking_status='completed'
+        booking_status='confirmed'
     ).first()
     
     if not completed_booking:
@@ -1033,7 +1192,7 @@ def get_referral_stats(student_id):
                 'name': r.name,
                 'joined_at': r.account_created_at.isoformat(),
                 'status': 'successful',  # Placeholder status
-                'earnings': paise_to_rupees(50000)  # Placeholder for earnings from this referral
+                'earnings': paise_to_rupees(get_referee_bonus())  # Placeholder for earnings from this referral
             }
             for r in recent_referrals
         ]
@@ -1319,8 +1478,6 @@ def is_student_profile_incomplete(student_id):
         student.email,
         student.phone,
         student.city,
-        student.locality,
-        student.pincode
     ]
     for field in required_fields:
         if not field or field.strip() == '':

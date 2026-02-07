@@ -2,7 +2,51 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+<!-- Enhanced Mobile Web App Capabilities -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hostelo Hub">
+
+<!-- Theme Color for Mobile Browsers -->
+<meta name="theme-color" content="#2E5C8A">
+<meta name="msapplication-TileColor" content="#2E5C8A">
+
+<!-- Prevent Automatic Phone Number Detection (if not wanted) -->
+<meta name="format-detection" content="telephone=no">
+
+<!-- SEO and Social Meta Tags -->
+<meta name="description" content="Find your perfect hostel near coaching or college. Browse verified hostels across 200+ localities in major student cities.">
+<meta name="keywords" content="hostel booking, student accommodation, pg near me, hostel finder">
+
+<!-- Open Graph for Social Sharing -->
+<meta property="og:title" content="Hostelo Hub - Find Your Perfect Hostel">
+<meta property="og:description" content="Browse verified hostels across 200+ localities in major student cities">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hostelohub.com">
+<meta property="og:image" content="https://hostelohub.com/static/assets/Logo.jpeg">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hostelo Hub - Find Your Perfect Hostel">
+<meta name="twitter:description" content="Browse verified hostels across 200+ localities">
+
+<!-- Favicon and Icons -->
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
+<link rel="mask-icon" href="/static/safari-pinned-tab.svg" color="#2E5C8A">
+
+<!-- Manifest for PWA -->
+<link rel="manifest" href="/manifest.json">
+
+<!-- Preconnect to External Resources -->
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
     <title>Book Hostel - Hostelo Hub</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
@@ -392,6 +436,23 @@
             cursor: not-allowed;
             transform: none;
         }
+        .btn-blue {
+            background: #222bca;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-blue:hover {
+            background: #454cd6;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(247,147,30,0.3);
+        }
+
+        .btn-blue:disabled {
+            background: #CCC;
+            cursor: not-allowed;
+            transform: none;
+        }
 
         .btn-secondary {
             background: white;
@@ -656,8 +717,8 @@
                     </div>
 
                     <div class="form-group">
-                        <label>Special Requests (Optional)</label>
-                        <textarea id="specialRequests" placeholder="Any specific requirements or preferences..."></textarea>
+                        <label>Check-Out Date <span class="required">*</span></label>
+                        <input type="date" id="checkOutDate" required>
                     </div>
 
                     <div class="form-group">
@@ -691,13 +752,13 @@
                             <input type="radio" name="payment" class="payment-radio" checked>
                         </div>
 
-                        <div class="payment-option" onclick="selectPayment('wallet')">
+                        <div class="payment-option" onclick="toggleWallet()">
                             <div class="payment-icon">👛</div>
                             <div class="payment-info">
                                 <div class="payment-name">Wallet</div>
                                 <div class="payment-desc">Use balance</div>
                             </div>
-                            <input type="radio" name="payment" class="payment-radio">
+                            <input type="checkbox" name="payment" class="payment-radio">
                         </div>
                     </div>
 
@@ -720,6 +781,9 @@
                     </button>
                     <button class="btn btn-primary" id="payBtn" onclick="proceedToPayment()" style="display: none;">
                         <i class="fas fa-lock"></i> Proceed to Pay
+                    </button>
+                    <button class="btn btn-blue" id="reserveBtn" onclick="proceedToReserve()" style="display: none;">
+                        <i class="fas fa-lock"></i> Make Reservation
                     </button>
                 </div>
             </div>
@@ -783,10 +847,16 @@
     </div>
 
     <script>
+        let useWallet = false;
         let hostelData = null;
         let currentStep = 1;
         let selectedPayment = 'razorpay';
         let appliedReferral = null;
+        let walletBalance = 0;
+        let BOOKING_ID = null;
+        {% if BOOKING_ID %}
+        BOOKING_ID = {{BOOKING_ID}};
+        {% endif %}
         const hostelId = window.location.pathname.split('/').pop();
 
         // Load hostel and user data
@@ -802,6 +872,22 @@
             if (!data.logged_in) {
                 alert('Please login to continue');
                 window.location.href = '/login';
+            }
+        }
+
+        function toggleWallet(){
+            useWallet = !useWallet;
+            updateWalletDiscount();
+            populateHostelInfo();
+        }
+        function updateWalletDiscount(){
+            discountDiv = document.getElementById("discountRow");
+            price = document.getElementById("summaryDiscount")
+            price.innerHTML = `-${walletBalance}`;
+            if (useWallet){
+                discountDiv.style.display='block';
+            }else{
+                discountDiv.style.display='none';
             }
         }
 
@@ -822,7 +908,7 @@
         function populateHostelInfo() {
             const rent = Math.round(hostelData.rent_amount / 100);
             const deposit = Math.round(hostelData.security_deposit / 100);
-            const total = rent + deposit;
+            const total = useWallet ? (rent + deposit - walletBalance):(rent + deposit);
 
             document.getElementById('summaryImage').src = hostelData.photos?.[0] || '';
             document.getElementById('summaryName').textContent = hostelData.name;
@@ -836,8 +922,12 @@
             const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
             const minDate = tomorrow.toISOString().split('T')[0];
+            tomorrow.setDate(tomorrow.getDate() + 30);
+            const maxDate = tomorrow.toISOString().split('T')[0];
             document.getElementById('checkInDate').setAttribute('min', minDate);
             document.getElementById('checkInDate').value = minDate;
+            document.getElementById('checkOutDate').setAttribute('min', maxDate);
+            document.getElementById('checkOutDate').value = maxDate;
         }
 
         function nextStep() {
@@ -886,6 +976,7 @@
             document.getElementById('backBtn').style.display = 'flex';
             document.getElementById('continueBtn').style.display = 'none';
             document.getElementById('payBtn').style.display = 'flex';
+            document.getElementById('reserveBtn').style.display = 'flex';
         }
 
         function showDetailsForm() {
@@ -894,12 +985,15 @@
             document.getElementById('backBtn').style.display = 'none';
             document.getElementById('continueBtn').style.display = 'flex';
             document.getElementById('payBtn').style.display = 'none';
+            document.getElementById('reserveBtn').style.display = 'none';
+
         }
 
         function validateDetailsForm() {
             const name = document.getElementById('studentName').value.trim();
             const phone = document.getElementById('studentPhone').value.trim();
             const checkIn = document.getElementById('checkInDate').value;
+            const checkOut = document.getElementById('checkOutDate').value;
 
             if (!name) {
                 alert('Please enter your name');
@@ -913,6 +1007,10 @@
 
             if (!checkIn) {
                 alert('Please select a check-in date');
+                return false;
+            }
+            if (!checkOut) {
+                alert('Please select a check-out date');
                 return false;
             }
 
@@ -935,8 +1033,48 @@
             appliedReferral = code;
             document.getElementById('referralSuccess').style.display = 'block';
         }
+        async function proceedToReserve() {
+            const terms = document.getElementById('termsCheckbox').checked;
+            if (!terms) {
+                alert('Please accept the terms and conditions');
+                return;
+            }
 
+            document.getElementById('loadingOverlay').classList.add('active');
+
+            try {
+                // Create booking reservation
+                const bookingData = {
+                    hostel_id: parseInt(hostelId),
+                    check_in_date: document.getElementById('checkInDate').value,
+                    check_out_date: document.getElementById('checkOutDate').value,
+                    advance_amount: Math.round(hostelData.rent_amount / 100),
+                    referral_code: appliedReferral
+                };
+
+                const bookingResponse = await fetch('/api/bookings/reserve', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bookingData)
+                });
+
+                const bookingResult = await bookingResponse.json();
+
+                if (bookingResult.success) {
+                    setTimeout(() => {
+                            window.location.href='/bookings';
+                         }, 2000);
+                } else {
+                    throw new Error(bookingResult.message || 'Booking creation failed');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+                document.getElementById('loadingOverlay').classList.remove('active');
+            }
+        }
+        
         async function proceedToPayment() {
+
             const terms = document.getElementById('termsCheckbox').checked;
             if (!terms) {
                 alert('Please accept the terms and conditions');
@@ -947,27 +1085,32 @@
 
             try {
                 // Create booking
-                const bookingData = {
-                    hostel_id: parseInt(hostelId),
-                    check_in_date: document.getElementById('checkInDate').value,
-                    advance_amount: Math.round(hostelData.rent_amount / 100),
-                    referral_code: appliedReferral
-                };
+                let bookingResult;
+                if (!BOOKING_ID){
+                    const bookingData = {
+                        hostel_id: parseInt(hostelId),
+                        check_in_date: document.getElementById('checkInDate').value,
+                        check_in_date: document.getElementById('checkOutDate').value,
+                        advance_amount: Math.round(hostelData.rent_amount / 100),
+                        referral_code: appliedReferral
+                    };
 
-                const bookingResponse = await fetch('/api/bookings/create', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(bookingData)
-                });
+                    const bookingResponse = await fetch('/api/bookings/create', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(bookingData)
+                    });
 
-                const bookingResult = await bookingResponse.json();
-
+                    bookingResult = await bookingResponse.json();
+                }else{
+                    bookingResult = {booking:{id:BOOKING_ID},success:true};
+                }
                 if (bookingResult.success) {
                     // Initiate payment
                     const paymentResponse = await fetch(`/api/bookings/${bookingResult.booking.id}/payment/initiate`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ payment_method: selectedPayment })
+                        body: JSON.stringify({ payment_method: selectedPayment, useWallet:useWallet })
                     });
 
                     const paymentData = await paymentResponse.json();
@@ -989,16 +1132,17 @@
                         //     completeBooking(bookingResult.booking.id, paymentData.transaction_id);
                         // }, 2000);
                     } else {
-                        throw new Error(paymentData.message || 'Payment initiation failed');
+                        throw new Error(paymentData.error || 'Payment initiation failed');
                     }
                 } else {
-                    throw new Error(bookingResult.message || 'Booking creation failed');
+                    throw new Error(bookingResult.error || 'Booking creation failed');
                 }
             } catch (error) {
                 alert('Error: ' + error.message);
                 document.getElementById('loadingOverlay').classList.remove('active');
             }
         }
+        
         async function completeBooking(response, bookingId) {
             try {
                 const verification = await fetch(`/api/bookings/payment/confirm`, {
@@ -1028,7 +1172,7 @@
             try {
                 const response = await fetch('/api/profile');
                 const data = await response.json();
-                
+                walletBalance = data.wallet.balance;
                 if (true) {
                     const user = data.student;
                     document.getElementById('studentName').value = user.name || '';

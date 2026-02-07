@@ -2,10 +2,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Bookings - Hostelo Hub</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
             margin: 0;
@@ -309,8 +306,13 @@
         .booking-card.pending {
             border-left-color: #FF9800;
         }
-
+        .booking-card.reserved {
+            border-left-color: #162bcc;
+        }
         .booking-card.cancelled {
+            border-left-color: #F44336;
+        }
+        .booking-card.Cancellation{
             border-left-color: #F44336;
         }
 
@@ -441,10 +443,11 @@
             color: #FF9800;
         }
 
-        .status-cancelled {
+        .status-cancelled, .status-Cancellation {
             background: #FFEBEE;
             color: #F44336;
         }
+        .status-reserved { background: #e0e1ff; color: #162bcc; }
 
         .booking-actions {
             display: flex;
@@ -717,83 +720,79 @@
             color: white;
             border-color: #F7931E;
         }
-
-        /* Responsive */
-        @media (max-width: 1024px) {
-            .dashboard-container {
-                grid-template-columns: 1fr;
-            }
-
-            .sidebar {
-                position: static;
-            }
-
-            .booking-card {
-                grid-template-columns: 1fr;
-            }
-
-            .booking-main {
-                grid-template-columns: 1fr;
-            }
-
-            .booking-image {
-                width: 100%;
-                height: 250px;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .nav-search input {
-                width: 200px;
-            }
-
-            .nav-search input:focus {
-                width: 250px;
-            }
-
-            .filters-section {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .filter-group {
-                flex-direction: column;
-            }
-
-            .filter-group select {
-                width: 100%;
-            }
-
-            .reset-btn {
-                width: 100%;
-                margin-left: 0;
-            }
-
-            .booking-card {
-                padding: 20px;
-            }
-
-            .booking-main {
-                gap: 15px;
-            }
-
-            .booking-details-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .booking-actions {
-                flex-direction: row;
-            }
-
-            .action-btn {
-                flex: 1;
-            }
-
-            .modal-content {
-                padding: 30px 20px;
-            }
-        }
     </style>
+    <!-- ============================================================================
+MOBILE-OPTIMIZED HTML HEAD SECTION
+Add these meta tags to all your HTML files for better mobile experience
+============================================================================ -->
+
+<!-- Basic Meta Tags -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+<!-- Enhanced Mobile Web App Capabilities -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hostelo Hub">
+
+<!-- Theme Color for Mobile Browsers -->
+<meta name="theme-color" content="#2E5C8A">
+<meta name="msapplication-TileColor" content="#2E5C8A">
+
+<!-- Prevent Automatic Phone Number Detection (if not wanted) -->
+<meta name="format-detection" content="telephone=no">
+
+<!-- SEO and Social Meta Tags -->
+<meta name="description" content="Find your perfect hostel near coaching or college. Browse verified hostels across 200+ localities in major student cities.">
+<meta name="keywords" content="hostel booking, student accommodation, pg near me, hostel finder">
+
+<!-- Open Graph for Social Sharing -->
+<meta property="og:title" content="Hostelo Hub - Find Your Perfect Hostel">
+<meta property="og:description" content="Browse verified hostels across 200+ localities in major student cities">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hostelohub.com">
+<meta property="og:image" content="https://hostelohub.com/static/assets/Logo.jpeg">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hostelo Hub - Find Your Perfect Hostel">
+<meta name="twitter:description" content="Browse verified hostels across 200+ localities">
+
+<!-- Favicon and Icons -->
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
+<link rel="mask-icon" href="/static/safari-pinned-tab.svg" color="#2E5C8A">
+
+<!-- Manifest for PWA -->
+<link rel="manifest" href="/manifest.json">
+
+<!-- Preconnect to External Resources -->
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+
+<!-- Stylesheets in Correct Order -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-responsive.css') }}">
+
+<!-- Optional: Critical CSS Inline (for faster initial render) -->
+<style>
+    /* Critical above-the-fold CSS */
+    body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .navbar { position: fixed; top: 0; width: 100%; background: white; z-index: 1000; }
+    /* Add your critical CSS here */
+</style>
+
+<!-- Scripts (defer for better performance) -->
+<script src="{{ url_for('static', filename='js/user_script.js') }}" defer></script>
+<!-- NEW: Add mobile enhancements -->
+<script src="{{ url_for('static', filename='js/mobile-enhancements.js') }}" defer></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-mobile-fixes.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/all-pages-mobile-fix.css') }}">
 </head>
 <body>
     <!-- Navbar -->
@@ -988,17 +987,15 @@
                         </div>
                     </div>
                     <div class="booking-actions">
-                        ${booking.booking_status === 'pending' ? `
+                        ${(booking.booking_status === 'pending' || booking.booking_status === 'reserved') ? `
                             <button class="action-btn btn-primary" onclick="window.location.href='/book/${booking.hostel?.id}?booking_id=${booking.id}'">
                                 <i class="fas fa-credit-card"></i> Complete Payment
                             </button>
                         ` : ''}
-                        ${booking.booking_status === 'confirmed' ? `
-                            <button class="action-btn btn-secondary" onclick="window.location.href='/hostels/${booking.hostel?.id}'">
-                                <i class="fas fa-info-circle"></i> View Hostel
-                            </button>
-                        ` : ''}
-                        ${(booking.booking_status === 'confirmed' || booking.booking_status === 'pending') ? `
+                        <button class="action-btn btn-secondary" onclick="window.location.href='/hostels/${booking.hostel?.id}'">
+                            <i class="fas fa-info-circle"></i> View Hostel
+                        </button>
+                        ${(booking.booking_status === 'confirmed' || booking.booking_status === 'pending' || booking.booking_status === 'reserved') ? `
                             <button class="action-btn btn-danger" onclick="openCancelModal(${booking.id})">
                                 <i class="fas fa-times-circle"></i> Cancel Booking
                             </button>
@@ -1012,61 +1009,62 @@
             });
         }
         async function showBookingDetails(bookingId) {
-            await fetch(`/api/bookings/${bookingId}`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        const booking = data.booking;
+            window.location.href = `/viewBooking/${bookingId}`;
+            // await fetch(`/api/bookings/${bookingId}`)
+            //     .then(response => response.json())
+            //     .then(data => {
+            //         if (data.success) {
+            //             const booking = data.booking;
                         
-                        let BookingDetails = document.createElement('div');
-                        BookingDetails.className = 'booking-details';
-                        BookingDetails.id = 'bookingDetails';
-                        BookingDetails.innerHTML = `
-                            <button class="close-btn" onclick="CloseBookingDetails()">
-                                <i class="fas fa-times"></i>
-                            </button>
-                            <h2>Booking Details</h2>
-                            <div class="detail-item">
-                                <div class="detail-label">Hostel Name</div>
-                                <div class="detail-value">${booking.hostel?.name || 'N/A'}</div>
-                            </div>
-                            <div class="detail-item">
-                                <div class="detail-label">Location</div>
-                                <div class="detail-value">${booking.hostel?.locality || 'N/A'}, ${booking.hostel?.city || 'N/A'}</div>
-                            </div>
-                            <div class="detail-item">
-                                <div class="detail-label">Check-in Date</div>
-                                <div class="detail-value">${formatDate(booking.check_in_date)}</div>
-                            </div>
-                            <div class="detail-item">
-                                <div class="detail-label">Check-out Date</div>
-                                <div class="detail-value">${formatDate(booking.check_out_date) || 'Ongoing'}</div>
-                            </div>
-                            <div class="detail-item">
-                                <div class="detail-label">Booking Amount</div>
-                                <div class="detail-value amount">₹${booking.booking_amount?.toLocaleString() || '0'}</div>
-                            </div>
-                            <div class="detail-item">
-                                <div class="detail-label">Status</div>
-                                <div class="detail-value" style="color: ${booking.booking_status === 'confirmed' ? '#4CAF50' : booking.booking_status === 'pending' ? '#FF9800' : '#F44336'};">
-                                    ${booking.booking_status?.toUpperCase() || 'PENDING'}
-                                </div>
-                            </div>
-                            <div class="detail-item">
-                                <div class="detail-label">Booked On</div>
-                                <div class="detail-value">${formatDate(booking.booking_date)}</div>
-                            </div>
-                        `;
-                        document.body.appendChild(BookingDetails);
+            //             let BookingDetails = document.createElement('div');
+            //             BookingDetails.className = 'booking-details';
+            //             BookingDetails.id = 'bookingDetails';
+            //             BookingDetails.innerHTML = `
+            //                 <button class="close-btn" onclick="CloseBookingDetails()">
+            //                     <i class="fas fa-times"></i>
+            //                 </button>
+            //                 <h2>Booking Details</h2>
+            //                 <div class="detail-item">
+            //                     <div class="detail-label">Hostel Name</div>
+            //                     <div class="detail-value">${booking.hostel?.name || 'N/A'}</div>
+            //                 </div>
+            //                 <div class="detail-item">
+            //                     <div class="detail-label">Location</div>
+            //                     <div class="detail-value">${booking.hostel?.locality || 'N/A'}, ${booking.hostel?.city || 'N/A'}</div>
+            //                 </div>
+            //                 <div class="detail-item">
+            //                     <div class="detail-label">Check-in Date</div>
+            //                     <div class="detail-value">${formatDate(booking.check_in_date)}</div>
+            //                 </div>
+            //                 <div class="detail-item">
+            //                     <div class="detail-label">Check-out Date</div>
+            //                     <div class="detail-value">${formatDate(booking.check_out_date) || 'Ongoing'}</div>
+            //                 </div>
+            //                 <div class="detail-item">
+            //                     <div class="detail-label">Booking Amount</div>
+            //                     <div class="detail-value amount">₹${booking.booking_amount?.toLocaleString() || '0'}</div>
+            //                 </div>
+            //                 <div class="detail-item">
+            //                     <div class="detail-label">Status</div>
+            //                     <div class="detail-value" style="color: ${booking.booking_status === 'confirmed' ? '#4CAF50' : booking.booking_status === 'pending' ? '#FF9800' : '#F44336'};">
+            //                         ${booking.booking_status?.toUpperCase() || 'PENDING'}
+            //                     </div>
+            //                 </div>
+            //                 <div class="detail-item">
+            //                     <div class="detail-label">Booked On</div>
+            //                     <div class="detail-value">${formatDate(booking.booking_date)}</div>
+            //                 </div>
+            //             `;
+            //             document.body.appendChild(BookingDetails);
 
-                    } else {
-                        alert('Failed to fetch booking details');
-                    }
-                })
-                .catch(error => {
-                    console.error('Error fetching booking details:', error);
-                    alert('Error fetching booking details');
-                });
+            //         } else {
+            //             alert('Failed to fetch booking details');
+            //         }
+            //     })
+            //     .catch(error => {
+            //         console.error('Error fetching booking details:', error);
+            //         alert('Error fetching booking details');
+            //     });
         }
         function CloseBookingDetails() {
             const BookingDetails = document.getElementById('bookingDetails');
@@ -1191,6 +1189,5 @@
             }
         });
     </script>
-    <script src="{{ url_for('static',filename='user_script.js') }}"></script>
 </body>
 </html>

@@ -1,16 +1,24 @@
-from flask import Flask, jsonify, request, render_template
+from flask import Flask, jsonify, request, render_template,send_from_directory
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
 from datetime import timedelta
 from datetime import datetime, timedelta
 from dotenv import load_dotenv
-
+import configparser
 from routes.admin import admin_bp
 from routes.user import user_bp
 
 import os
 from extentions import db
 load_dotenv()
+import logging
+
+logging.basicConfig(
+    filename="flask.log",
+    level=logging.ERROR,
+    format="%(asctime)s %(levelname)s %(message)s",
+)
+
 app = Flask(__name__)
 
 app.register_blueprint(admin_bp)
@@ -51,7 +59,29 @@ def internal_error(error):
         return jsonify({'success': False, 'error': 'Internal server error'}), 500
     return render_template('user/500.html'), 500
 
+@app.route('/service-worker.js')
+def service_worker():
+    return send_from_directory('.', 'service-worker.js', mimetype='application/javascript')
+
+# Manifest route
+@app.route('/manifest.json')
+def manifest():
+    return send_from_directory('.', 'manifest.json', mimetype='application/json')
+
+# Offline page route
+@app.route('/offline')
+def offline():
+    return render_template('offline.html')
+
+@app.route("/log")
+def logg():
+    txt = ""
+    with open("flask.log", 'r') as file:
+        txt = file.read()
+    return "<br>".join(txt.split("\n"))
+
+
 if __name__ == '__main__':
     # with app.app_context():
     #     db.create_all()
-    app.run(debug=True)
+    app.run(host="0.0.0.0",debug=True)

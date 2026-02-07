@@ -1,0 +1,508 @@
+/* ============================================================================
+   DASHBOARD/PROFILE PAGE MOBILE FIXES
+   Add this CSS to fix the mobile layout issues
+   ============================================================================ */
+
+/* ============================================================================
+   1. RESPONSIVE LAYOUT FIXES
+   ============================================================================ */
+
+/* Tablet and below */
+@media (max-width: 1024px) {
+    .dashboard-container {
+        grid-template-columns: 1fr !important;
+        padding: 20px 15px !important;
+        gap: 20px !important;
+    }
+
+    .sidebar {
+        margin-top:60px !important;
+        position: static !important;
+        width: 100% !important;
+        padding: 15px 0 !important;
+        margin-bottom: 0 !important;
+    }
+
+    /* Convert sidebar to horizontal scroll on mobile */
+    .sidebar-menu {
+        display: flex !important;
+        overflow-x: auto !important;
+        max-width: 100vw !important;
+        -webkit-overflow-scrolling: touch;
+        gap: 10px !important;
+        padding: 10px 15px !important;
+        scrollbar-width: none; /* Firefox */
+        -ms-overflow-style: none; /* IE/Edge */
+    }
+
+    .sidebar-menu::-webkit-scrollbar {
+        display: none; /* Chrome/Safari */
+    }
+
+    .sidebar-menu li {
+        flex: 0 0 auto !important;
+        margin-bottom: 0 !important;
+        /* overflow: hidden; */
+    }
+
+    .sidebar-menu a {
+        white-space: nowrap !important;
+        padding: 12px 20px !important;
+        border-radius: 25px !important;
+        border-left: none !important;
+        border: 2px solid transparent !important;
+        font-size: 14px !important;
+        min-width: auto !important;
+    }
+
+    .sidebar-menu a.active {
+        background: linear-gradient(135deg, #F7931E, #FF8C42) !important;
+        color: white !important;
+        border-color: #F7931E !important;
+    }
+
+    .sidebar-menu a:hover {
+        background: rgba(247, 147, 30, 0.1) !important;
+        border-color: #F7931E !important;
+    }
+}
+
+/* Mobile specific */
+@media (max-width: 768px) {
+    /* Navbar fixes */
+    .navbar-content {
+        padding: 0 15px !important;
+    }
+
+    .nav-search {
+        display: none !important; /* Hide search on mobile navbar */
+    }
+
+    .user-info {
+        display: none !important; /* Hide user name on mobile */
+    }
+
+    .user-menu {
+        padding: 5px !important;
+    }
+
+    .user-avatar {
+        width: 35px !important;
+        height: 35px !important;
+        font-size: 16px !important;
+    }
+
+    /* Welcome section fixes */
+    .welcome-section {
+        flex-direction: column !important;
+        text-align: center !important;
+        gap: 25px !important;
+        padding: 25px 20px !important;
+    }
+
+    .welcome-text h1 {
+        font-size: 22px !important;
+        margin-bottom: 8px !important;
+    }
+
+    .welcome-text p {
+        font-size: 14px !important;
+    }
+
+    /* Stats cards - make them horizontal */
+    .welcome-stats {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 10px !important;
+        width: 100% !important;
+    }
+
+    .stat-card {
+        padding: 15px 10px !important;
+        background: rgba(247, 147, 30, 0.1) !important;
+        border: 2px solid rgba(247, 147, 30, 0.3) !important;
+    }
+
+    .stat-card .number {
+        font-size: 20px !important;
+        color: #F7931E !important;
+        margin-bottom: 5px !important;
+    }
+
+    .stat-card .label {
+        font-size: 11px !important;
+        color: #666 !important;
+    }
+
+    /* Quick actions - stack on mobile */
+    .quick-actions {
+        grid-template-columns: 1fr !important;
+        gap: 15px !important;
+    }
+
+    .action-card {
+        padding: 20px !important;
+    }
+
+    .action-icon {
+        width: 50px !important;
+        height: 50px !important;
+        font-size: 20px !important;
+    }
+
+    .action-info h3 {
+        font-size: 15px !important;
+    }
+
+    .action-info p {
+        font-size: 12px !important;
+    }
+
+    /* Section cards */
+    .section-card {
+        padding: 20px 15px !important;
+    }
+
+    .section-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 15px !important;
+        margin-bottom: 20px !important;
+    }
+
+    .section-header h2 {
+        font-size: 18px !important;
+    }
+
+    .view-all-btn {
+        width: 100% !important;
+        padding: 10px 20px !important;
+    }
+
+    /* Booking items - stack image and content */
+    .booking-item {
+        flex-direction: column !important;
+        padding: 15px !important;
+    }
+
+    .booking-image {
+        width: 100% !important;
+        height: 180px !important;
+    }
+
+    .booking-details h3 {
+        font-size: 16px !important;
+        margin-top: 10px !important;
+    }
+
+    .booking-meta {
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+        font-size: 13px !important;
+    }
+
+    /* Wishlist grid - 1 column on mobile */
+    .wishlist-grid {
+        grid-template-columns: 1fr !important;
+        gap: 15px !important;
+    }
+
+    .wishlist-card img {
+        height: 200px !important;
+    }
+
+    .wishlist-info {
+        padding: 12px !important;
+    }
+
+    .wishlist-info h3 {
+        font-size: 15px !important;
+    }
+
+    .wishlist-actions {
+        padding: 12px !important;
+        gap: 8px !important;
+    }
+
+    .wishlist-actions button {
+        padding: 10px !important;
+        font-size: 13px !important;
+    }
+
+    /* Referral card - stack layout */
+    .referral-card {
+        grid-template-columns: 1fr !important;
+        gap: 20px !important;
+        padding: 25px 20px !important;
+        text-align: center !important;
+    }
+
+    .referral-info h2 {
+        font-size: 20px !important;
+    }
+
+    .referral-info p {
+        font-size: 14px !important;
+    }
+
+    .referral-code {
+        font-size: 20px !important;
+        padding: 12px 20px !important;
+    }
+
+    .btn-copy {
+        width: 100% !important;
+        padding: 12px 25px !important;
+    }
+
+    /* Empty state */
+    .empty-state {
+        padding: 40px 20px !important;
+    }
+
+    .empty-state i {
+        font-size: 60px !important;
+    }
+
+    .empty-state h3 {
+        font-size: 18px !important;
+    }
+
+    .empty-state p {
+        font-size: 13px !important;
+    }
+
+    .empty-state button {
+        width: 100% !important;
+        max-width: 300px !important;
+    }
+}
+
+/* Small mobile - extra optimizations */
+@media (max-width: 480px) {
+    .dashboard-container {
+        padding: 15px 0px !important;
+    }
+
+    .welcome-section {
+        padding: 20px 15px !important;
+    }
+
+    .welcome-text h1 {
+        font-size: 20px !important;
+    }
+
+    /* Stack stats vertically on very small screens */
+    .welcome-stats {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+    }
+
+    .stat-card {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        text-align: left !important;
+        padding: 12px 15px !important;
+        flex-direction: column;
+        max-width: 50vw;
+    }
+
+    .stat-card .number {
+        font-size: 24px !important;
+        margin-bottom: 0 !important;
+    }
+
+    .stat-card .label {
+        font-size: 12px !important;
+    }
+
+    .action-card {
+        padding: 15px !important;
+    }
+
+    .section-card {
+        padding: 15px 12px !important;
+    }
+
+    .sidebar-menu a {
+        padding: 10px 16px !important;
+        font-size: 13px !important;
+    }
+
+    .referral-card {
+        padding: 20px 15px !important;
+    }
+
+    .referral-info h2 {
+        font-size: 18px !important;
+    }
+
+    .referral-code {
+        font-size: 18px !important;
+        letter-spacing: 1px !important;
+    }
+}
+
+/* ============================================================================
+   2. IMPROVED TOUCH INTERACTIONS
+   ============================================================================ */
+
+@media (max-width: 768px) {
+    /* Better tap targets */
+    .action-card,
+    .booking-item,
+    .wishlist-card,
+    .sidebar-menu a {
+        min-height: 44px !important;
+    }
+
+    /* Touch feedback */
+    .action-card:active,
+    .wishlist-card:active {
+        transform: scale(0.98) !important;
+        opacity: 0.9 !important;
+    }
+
+    .btn-book:active,
+    .btn-remove:active,
+    .btn-copy:active,
+    .view-all-btn:active {
+        transform: scale(0.98) !important;
+    }
+}
+
+/* ============================================================================
+   3. FIX HORIZONTAL SCROLL ISSUE
+   ============================================================================ */
+
+@media (max-width: 768px) {
+    body {
+        overflow-x: hidden !important;
+    }
+
+    .dashboard-container,
+    .main-content,
+    .section-card,
+    .welcome-section,
+    .referral-card {
+        max-width: 100vw !important;
+        overflow-x: hidden !important;
+    }
+}
+
+/* ============================================================================
+   4. NAVBAR IMPROVEMENTS FOR MOBILE
+   ============================================================================ */
+
+@media (max-width: 768px) {
+    .navbar {
+        padding: 12px 0 !important;
+    }
+
+    .logo {
+        font-size: 20px !important;
+    }
+
+    .logo-icon img,
+    .logo-icon i {
+        width: 32px !important;
+        height: 32px !important;
+        font-size: 24px !important;
+    }
+
+    .nav-right {
+        gap: 12px !important;
+    }
+
+    .notification-icon {
+        font-size: 18px !important;
+    }
+
+    .notification-badge {
+        top: -6px !important;
+        right: -6px !important;
+        font-size: 9px !important;
+        padding: 2px 5px !important;
+    }
+}
+
+/* ============================================================================
+   5. LOADING STATES (OPTIONAL)
+   ============================================================================ */
+
+@media (max-width: 768px) {
+    /* Skeleton loading for better UX */
+    .skeleton {
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: loading 1.5s infinite;
+    }
+
+    @keyframes loading {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+}
+
+/* ============================================================================
+   6. PRINT STYLES (HIDE ON PRINT)
+   ============================================================================ */
+
+@media print {
+    .sidebar,
+    .nav-right,
+    .quick-actions,
+    .referral-card,
+    .empty-state button {
+        display: none !important;
+    }
+}
+
+/* ============================================================================
+   7. ACCESSIBILITY IMPROVEMENTS
+   ============================================================================ */
+
+@media (max-width: 768px) {
+    /* Better focus states for keyboard navigation */
+    .action-card:focus-visible,
+    .sidebar-menu a:focus-visible,
+    .wishlist-card:focus-visible {
+        outline: 3px solid #F7931E !important;
+        outline-offset: 2px !important;
+    }
+
+    /* Ensure text is readable */
+    .welcome-text h1,
+    .section-header h2,
+    .action-info h3,
+    .wishlist-info h3 {
+        line-height: 1.4 !important;
+    }
+}
+
+/* ============================================================================
+   8. LANDSCAPE MODE OPTIMIZATIONS
+   ============================================================================ */
+
+@media (max-width: 768px) and (orientation: landscape) {
+    .welcome-section {
+        padding: 20px !important;
+    }
+
+    .welcome-stats {
+        grid-template-columns: repeat(3, 1fr) !important;
+    }
+
+    .stat-card {
+        padding: 10px !important;
+    }
+
+    .empty-state {
+        padding: 30px 20px !important;
+    }
+
+    .empty-state i {
+        font-size: 50px !important;
+    }
+}

@@ -1,0 +1,646 @@
+/* ==========================================================================
+   HOSTELO HUB — UNIFIED MOBILE FIX
+   Drop this <link> AFTER your existing <style> block on every page.
+   It patches: bookings · wallet · wishlist · referral · settings
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   SHARED — navbar, sidebar→pill-scroll, page-header, modals
+   These classes repeat identically across bookings/wallet/wishlist/settings.
+   -------------------------------------------------------------------------- */
+
+/* ── 1024px: collapse the 280px sidebar column ── */
+@media (max-width: 1024px) {
+
+    /* sidebar column disappears */
+    .dashboard-container,
+    .settings-container {
+        grid-template-columns: 1fr;
+        padding: 20px 15px;
+        gap: 20px;
+    }
+
+    .sidebar,
+    .settings-sidebar {
+        position: static;
+        border-radius: 12px;
+        padding: 12px 0;
+    }
+
+    /* ── convert vertical menu → horizontal pill scroll ── */
+    .sidebar-menu,
+    .settings-menu {
+        display: flex;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;          /* Firefox */
+        -ms-overflow-style: none;       /* IE / Edge */
+        gap: 8px;
+        padding: 8px 14px;
+    }
+    .sidebar-menu::-webkit-scrollbar,
+    .settings-menu::-webkit-scrollbar {
+        display: none;                  /* Chrome / Safari */
+    }
+
+    .sidebar-menu li,
+    .settings-menu li {
+        flex: 0 0 auto;
+        margin-bottom: 0;
+    }
+
+    .sidebar-menu a,
+    .settings-menu a {
+        white-space: nowrap;
+        border-left: none;
+        border-radius: 20px;
+        padding: 10px 18px;
+        font-size: 14px;
+    }
+
+    .sidebar-menu a.active,
+    .settings-menu a.active {
+        background: linear-gradient(135deg, #F7931E, #FF8C42);
+        color: #fff;
+        border-left-color: transparent;
+    }
+}
+
+/* ── 768px: navbar slim, hide search / user-name ── */
+@media (max-width: 768px) {
+
+    .navbar {
+        padding: 10px 0;
+    }
+    .navbar-content {
+        padding: 0 14px;
+    }
+
+    /* hide the wide search bar; keep icon-only nav */
+    .nav-search {
+        display: none;
+    }
+
+    /* hide text label next to avatar */
+    .user-info {
+        display: none;
+    }
+    .user-menu {
+        padding: 4px;
+        gap: 6px;
+    }
+    .user-avatar {
+        width: 34px;
+        height: 34px;
+        font-size: 15px;
+    }
+
+    .logo {
+        font-size: 20px;
+    }
+
+    /* ── page headers ── */
+    .page-header {
+        padding: 18px 16px;
+    }
+    .page-header h1 {
+        font-size: 22px;
+        gap: 10px;
+    }
+    .page-header h1 i {
+        font-size: 22px;
+    }
+
+    /* ── modals go full-width on small screens ── */
+    .modal-content {
+        width: 95%;
+        padding: 24px 18px;
+        border-radius: 12px;
+    }
+    .modal-header h2 {
+        font-size: 20px;
+    }
+    .modal-footer {
+        flex-direction: column;
+    }
+    .modal-footer button {
+        width: 100%;
+    }
+
+    /* ── shared filters bar ── */
+    .filters-section {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 16px;
+    }
+    .filter-group {
+        width: 100%;
+    }
+    .filter-group select,
+    .filter-group input {
+        width: 100%;
+        padding: 11px 14px;
+        font-size: 15px;            /* prevents iOS auto-zoom */
+    }
+    .reset-btn,
+    .btn-clear-filters {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    /* ── shared pagination ── */
+    .pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 24px;
+    }
+    .pagination button,
+    .pagination a {
+        padding: 9px 13px;
+        font-size: 14px;
+        min-width: 40px;
+    }
+
+    /* ── shared empty-state ── */
+    .empty-state {
+        padding: 48px 20px;
+    }
+    .empty-state i {
+        font-size: 64px;
+    }
+    .empty-state h3,
+    .empty-state h2 {
+        font-size: 20px;
+    }
+    .empty-state button {
+        width: 100%;
+        max-width: 280px;
+    }
+}
+
+
+/* ==========================================================================
+   BOOKINGS PAGE
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+    .booking-card {
+        grid-template-columns: 1fr;   /* actions drop below */
+        gap: 16px;
+    }
+    .booking-main {
+        grid-template-columns: 140px 1fr;
+        gap: 18px;
+    }
+    .booking-image {
+        width: 140px;
+        height: 140px;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .booking-card {
+        padding: 16px;
+        border-radius: 12px;
+    }
+
+    /* image becomes full-width banner */
+    .booking-main {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+    .booking-image {
+        width: 100%;
+        height: 180px;
+        border-radius: 10px;
+    }
+
+    /* detail grid: 2 columns side by side */
+    .booking-details-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .booking-header h3 {
+        font-size: 17px;
+    }
+
+    /* action buttons go horizontal row */
+    .booking-actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .action-btn {
+        flex: 1 1 calc(50% - 8px);
+        min-width: 120px;
+        padding: 11px 14px;
+        font-size: 13px;
+    }
+
+    /* ── "View Details" floating panel ── */
+    .booking-details {
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(100% - 32px);
+        max-width: 360px;
+        top: 60px;
+    }
+}
+
+/* very small phones */
+@media (max-width: 380px) {
+    .action-btn {
+        flex: 1 1 100%;
+    }
+}
+
+
+/* ==========================================================================
+   WALLET PAGE
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+    .wallet-card {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+    .wallet-stats {
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+}
+
+@media (max-width: 768px) {
+
+    /* balance card */
+    .wallet-card {
+        padding: 22px 18px;
+        border-radius: 14px;
+    }
+    .balance-amount {
+        font-size: 38px;
+    }
+    .currency {
+        font-size: 22px;
+    }
+
+    /* stats row → 2-up grid */
+    .wallet-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+    .stat {
+        background: #f9f9f9;
+        border-radius: 10px;
+        padding: 12px 14px;
+    }
+    .stat-value {
+        font-size: 20px;
+    }
+    .stat-label {
+        font-size: 11px;
+    }
+
+    /* action buttons stack full-width */
+    .wallet-actions {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .btn-add-money,
+    .btn-withdraw {
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* transaction rows */
+    .transactions-header {
+        padding: 16px 14px;
+    }
+    .transactions-header h2 {
+        font-size: 18px;
+    }
+
+    .transaction-item {
+        grid-template-columns: 42px 1fr;
+        gap: 12px 10px;
+        padding: 14px;
+    }
+    .transaction-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 17px;
+    }
+    .transaction-amount {
+        grid-column: 2;
+        text-align: left;
+    }
+}
+
+
+/* ==========================================================================
+   WISHLIST PAGE
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+    .wishlist-grid {
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+
+    /* filters row */
+    .filters {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .filter-group {
+        width: 100%;
+    }
+
+    /* card grid → single column */
+    .wishlist-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .wishlist-card {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    /* image stays at a comfortable height */
+    .card-image-container {
+        height: 180px;
+    }
+    .wishlist-card img {
+        height: 180px;
+    }
+
+    /* info area */
+    .wishlist-info {
+        padding: 14px;
+    }
+    .wishlist-info h3 {
+        font-size: 16px;
+    }
+    .wishlist-info .price {
+        font-size: 18px;
+    }
+
+    /* feature badges wrap nicely */
+    .card-features {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .feature-badge {
+        font-size: 11px;
+        padding: 4px 9px;
+    }
+
+    /* action buttons side-by-side */
+    .wishlist-actions {
+        padding: 12px 14px;
+        gap: 8px;
+    }
+    .wishlist-actions button {
+        padding: 11px 10px;
+        font-size: 14px;
+    }
+}
+
+
+/* ==========================================================================
+   REFERRAL PAGE
+   ========================================================================== */
+
+@media (max-width: 768px) {
+
+    /* hero */
+    .hero-section {
+        padding: 36px 20px;
+        border-radius: 16px;
+    }
+    .hero-icon {
+        font-size: 44px;
+    }
+    .hero-title {
+        font-size: 26px;
+    }
+    .hero-subtitle {
+        font-size: 15px;
+        margin-bottom: 20px;
+    }
+    .hero-stats {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 18px;
+    }
+    .hero-stat-value {
+        font-size: 26px;
+    }
+    .hero-stat-label {
+        font-size: 12px;
+    }
+
+    /* referral code box */
+    .referral-code-section {
+        padding: 22px 18px;
+        border-radius: 14px;
+    }
+    .section-title {
+        font-size: 20px;
+    }
+    .code-display {
+        font-size: 24px;
+        letter-spacing: 3px;
+        padding: 14px 10px;
+    }
+
+    /* share buttons stack */
+    .share-buttons {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .share-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* how-it-works steps */
+    .how-it-works {
+        padding: 22px 18px;
+    }
+    .steps-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+    .step-card {
+        padding: 18px 16px;
+        text-align: center;
+    }
+
+    /* benefits grid */
+    .benefits-section {
+        padding: 22px 18px;
+    }
+    .benefits-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+    .benefit-card {
+        padding: 18px 16px;
+    }
+
+    /* referral stats row */
+    .referral-stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+    .stat-card {
+        padding: 16px 12px;
+    }
+    .stat-value {
+        font-size: 22px;
+    }
+
+    /* referrals table → horizontal scroll */
+    .referrals-section {
+        padding: 22px 18px;
+    }
+    .referrals-table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .referrals-table thead th,
+    .referrals-table tbody td {
+        white-space: nowrap;
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+
+    /* FAQ */
+    .faq-section {
+        padding: 22px 18px;
+    }
+    .faq-question {
+        font-size: 15px;
+        padding: 14px 0;
+    }
+    .faq-answer {
+        font-size: 13px;
+    }
+}
+
+/* very small: hero stats go vertical */
+@media (max-width: 380px) {
+    .hero-stats {
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+    }
+    .referral-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ==========================================================================
+   SETTINGS PAGE
+   ========================================================================== */
+
+@media (max-width: 768px) {
+
+    .settings-content {
+        padding: 20px 16px;
+        border-radius: 12px;
+    }
+
+    /* section title */
+    .section-header h1 {
+        font-size: 22px;
+    }
+
+    /* two-column form rows collapse */
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    /* inputs: 16px prevents iOS zoom */
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        font-size: 16px;
+        padding: 13px 14px;
+    }
+
+    /* photo upload section stacks */
+    .profile-photo-section {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 16px;
+    }
+    .photo-actions {
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+    }
+    .photo-actions button {
+        width: 100%;
+        max-width: 240px;
+    }
+
+    /* privacy toggle rows */
+    .privacy-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    /* form action buttons stack */
+    .form-actions {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .form-actions .btn {
+        width: 100%;
+    }
+
+    /* security cards */
+    .security-card {
+        padding: 18px 16px;
+    }
+
+    /* location card */
+    .location-card {
+        padding: 16px;
+    }
+}
+
+
+/* ==========================================================================
+   GLOBAL SAFETY — no horizontal overflow on any page
+   ========================================================================== */
+
+@media (max-width: 768px) {
+    body {
+        overflow-x: hidden;
+    }
+    .dashboard-container,
+    .settings-container,
+    .main-content,
+    .settings-content {
+        max-width: 100vw;
+        overflow-x: hidden;
+    }
+}

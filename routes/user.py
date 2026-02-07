@@ -133,6 +133,8 @@ def complete_profile():
 def api_complete_profile():
     """Complete user profile"""
     student_id = get_current_student_id()
+    if not is_new_user():
+        return {"success":False,"error":"user profile already complete"}
     data = request.json
     
     result = user_service.complete_student_profile(
@@ -283,8 +285,9 @@ def api_hostels_locations():
 
 @user_bp.route('/api/check-login')
 def check_login():
+    """Checks if student is logged in or not"""
     if 'student_id' in session:
-        return jsonify({'logged_in': True})
+        return jsonify({'logged_in': True,'new_user':is_new_user()})
     return jsonify({'logged_in': False})
 
 # ============================================================================
@@ -380,7 +383,8 @@ def api_get_booking_details(booking_id):
 @login_required
 def book_hostel_page(hostel_id):
     """Booking page for a hostel"""
-    return render_template('user/booking.html', hostel_id=hostel_id)
+    BOOKING_ID = request.args.get('booking_id',None)
+    return render_template('user/booking.html', hostel_id=hostel_id,BOOKING_ID=BOOKING_ID)
 
 
 @user_bp.route('/api/bookings/create', methods=['POST'])
@@ -401,6 +405,23 @@ def api_create_booking():
     
     return jsonify(result)
 
+@user_bp.route('/api/bookings/reserve', methods=['POST'])
+@login_required
+def api_reserve_booking():
+    """Create a new booking"""
+    student_id = get_current_student_id()
+    data = request.json
+    
+    result = user_service.reserve_booking(
+        student_id=student_id,
+        hostel_id=data.get('hostel_id'),
+        check_in_date=datetime.fromisoformat(data.get('check_in_date')).date(),
+        check_out_date=datetime.fromisoformat(data.get('check_out_date')).date() if data.get('check_out_date') else None,
+        advance_amount=data.get('advance_amount'),
+        offer_code=data.get('offer_code')
+    )
+    
+    return jsonify(result)
 
 @user_bp.route('/api/bookings/<int:booking_id>/payment/initiate', methods=['POST'])
 @login_required
@@ -408,8 +429,9 @@ def api_initiate_payment(booking_id):
     """Initiate payment for booking"""
     data = request.json
     payment_method = data.get('payment_method', 'razorpay')
-    
-    result = user_service.initiate_payment(booking_id, payment_method)
+    useWallet = data.get('useWallet',False)
+        
+    result = user_service.initiate_payment(booking_id, payment_method,useWallet=useWallet)
     return jsonify(result)
 
 
@@ -441,7 +463,11 @@ def api_cancel_booking(booking_id):
     result = user_service.cancel_booking_by_student(booking_id, student_id, reason)
     return jsonify(result)
 
-
+@user_bp.route('/viewBooking/<int:booking_id>', methods=['GET'])
+@login_required
+def view_booking(booking_id):
+    """View booking"""
+    return render_template("user/booking-detail.html",booking_id=booking_id)
 # ============================================================================
 # REVIEW ROUTES
 # ============================================================================

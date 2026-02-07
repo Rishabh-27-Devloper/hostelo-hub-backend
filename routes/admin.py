@@ -545,8 +545,7 @@ def api_review_detail(review_id):
 @admin_required
 def api_approve_review(review_id):
     """Approve review"""
-    notes = request.json.get('notes', '')
-    review = admin_service.approve_review(review_id, notes)
+    review = admin_service.approve_review(review_id)
     return jsonify({"success": True, "review_id": review.id})
 
 
